@@ -44,6 +44,14 @@ router.get("/callback", async (req, res) => {
         );
        
      // 
+        // Mark the provider that authenticated this session.
+        req.session.authProvider = "entra-oidc";
+
+        // Clear identities from other authentication providers.
+        delete req.session.samlUser;
+        delete req.session.oktaSamlUser;
+
+        // Store the Entra OIDC session data.
         req.session.account = response.account;
         req.session.accessToken = response.accessToken;
         req.session.idTokenClaims = response.idTokenClaims;

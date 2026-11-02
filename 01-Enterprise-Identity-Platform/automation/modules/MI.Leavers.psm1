@@ -15,7 +15,9 @@ VERSION
 #import-Module "$PSScriptRoot\MI.Graph.psm1" -Force
 Import-Module "$PSScriptRoot\MI.Logging.psm1" -Force
 # ============================================================
-# Retrieve Current Identity State
+# Retrieve the full current identity and access state for a leaver.
+# This includes manager, group membership, licenses, RBAC roles,
+# and administrative unit context used to build the offboarding plan.
 # ============================================================
 
 function Get-MILeaverCurrentState {
@@ -174,7 +176,8 @@ function Get-MILeaverCurrentState {
 }
 
 # ============================================================
-# Build Desired Leaver State
+# Build the desired state for a leaving employee so the automation
+# can compare current access against the required offboarding result.
 # ============================================================
 
 function Get-MIDesiredLeaverState {

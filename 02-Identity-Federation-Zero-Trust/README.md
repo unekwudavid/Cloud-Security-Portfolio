@@ -1,113 +1,318 @@
-# Project 2 - Identity Federation & Zero Trust Platform
+# Project 2 – Identity Federation & Zero Trust Platform
 
 ![Project 2 hero banner](./diagrams/project%202%20hero%20image.png)
 
-An enterprise identity and application-security project demonstrating how workforce identities in Microsoft Entra ID securely access internal and SaaS applications through federation, modern authentication, provisioning, and Zero Trust controls.
+An enterprise identity federation and application security project demonstrating how workforce identities authenticate to enterprise applications through Microsoft Entra ID and Okta, with application-level authorization, SCIM provisioning, and secure application connectivity.
 
-The project extends the identity lifecycle foundation established in Project 1 into the application and authentication layer. It is based on a fictional Mustard Innovations environment and focuses on secure application integration, least privilege, continuous verification, and auditable identity operations.
+Built within a fictional Mustard Innovations environment, this project extends the identity lifecycle foundation established in Project 1 into enterprise application authentication, federation, authorization, and provisioning.
 
-## Executive Summary
+The implementation demonstrates practical IAM engineering across identity providers, federation protocols, application security, lifecycle automation, troubleshooting, and technical documentation.
 
-Project 2 delivers an enterprise identity federation and Zero Trust model for Mustard Innovations, built around Microsoft Entra ID as the control plane for authentication, authorization, provisioning, and governance. The design spans SAML, OAuth/OIDC, SCIM, RBAC, identity governance, and device-aware security decisions to show how access is granted, enforced, and reviewed at scale.
+---
 
-This project is centered on the MI Expense Portal and demonstrates how application roles, assignment logic, access reviews, and device trust combine to support least privilege and clear auditability.
+## 1. Executive Summary
 
-## What I Built
+Project 2 implements an identity federation and application security platform centered on the **MI Expense Portal**, a Node.js/Express enterprise application.
 
-### Portfolio summary
+The platform integrates two identity providers:
 
-- Microsoft Entra ID as the federated identity provider
-- SAML-based enterprise access using app roles and claims
-- OAuth/OIDC implementation for modern delegated authentication
-- SCIM-based lifecycle provisioning for users and groups
-- Application-layer RBAC with fail-closed authorization behavior
-- Access governance, PIM alignment, and Zero Trust device compliance design
+- **Microsoft Entra ID:** OpenID Connect (OIDC) / OAuth 2.0 authentication.
+- **Okta:** SAML 2.0 federation and Single Sign-On (SSO).
 
-### Business flow
+The application processes authenticated identity information, maintains user sessions, maps identities to application roles, and enforces role-based authorization on protected endpoints.
 
-1. Workforce users authenticate through Microsoft Entra ID
-2. The application receives identity context and claims
-3. Assignment and app role determine authorization
-4. The app enforces access boundaries at runtime
-5. Governance and review controls maintain accountability over time
+The project also includes SCIM 2.0 provisioning endpoints, Cloudflare Tunnel connectivity for externally accessing the locally hosted application, and validation of authentication, authorization, and provisioning workflows.
 
-## Architecture
+The implementation emphasizes least privilege, explicit authorization, fail-closed behavior, troubleshooting, and evidence-based validation.
+
+---
+
+## 2. Project Status
+
+| Capability | Status |
+|---|---|
+| Microsoft Entra ID integration | ✅ Implemented |
+| OAuth 2.0 / OpenID Connect | ✅ Implemented |
+| Entra ID application authentication | ✅ Validated |
+| SAML 2.0 federation | ✅ Implemented |
+| Okta Identity Provider integration | ✅ Implemented |
+| Okta SAML application federation | ✅ Validated |
+| Multi-IdP authentication | ✅ Validated |
+| Authentication callback handling | ✅ Implemented |
+| Application session management | ✅ Implemented |
+| Application RBAC | ✅ Implemented |
+| Employee / Manager / Finance / Administrator personas | ✅ Implemented |
+| Protected endpoint authorization | ✅ Validated |
+| Authorized / unauthorized HTTP response testing | ✅ Validated |
+| SCIM 2.0 provisioning endpoints | ✅ Implemented |
+| SCIM API validation | ✅ Tested |
+| Identity lifecycle integration | ✅ Implemented |
+| Group-based entitlement governance | ✅ Implemented |
+| Access Reviews | ✅ Implemented |
+| Enterprise application governance | ✅ Implemented |
+| Application permission governance | ✅ Implemented |
+| PIM / privileged access governance | ✅ Implemented |
+| Device governance model | ✅ Designed |
+| Cloudflare Tunnel connectivity | ✅ Implemented |
+| Cloudflare Access policies | 🔄 Future enhancement |
+| Centralized monitoring and detections | 🔄 Future enhancement |
+| Terraform infrastructure automation | 🔄 Future enhancement |
+| CI/CD automation | 🔄 Future enhancement |
+
+---
+
+## 3. What I Built
+
+### 3.1 Enterprise Identity Federation
+
+Implemented a multi-identity authentication architecture supporting separate enterprise identity providers.
+
+**Microsoft Entra ID**
+- OIDC/OAuth 2.0 authentication.
+- Application registration and authentication configuration.
+- Authentication callback handling.
+- Claims-based identity processing.
+- Authenticated application sessions.
+
+**Okta**
+- SAML 2.0 application federation.
+- SAML authentication configuration and callback integration.
+- Identity assertion processing.
+- Application session establishment.
+- Authentication policy configuration and troubleshooting.
+
+The application supports authentication through either identity provider while maintaining a centralized application authorization model.
+
+### 3.2 MI Expense Portal
+
+Developed an enterprise-style expense application using Node.js and Express.js to demonstrate identity federation and application security.
+
+Application capabilities include:
+
+- Federated authentication.
+- Session-based identity context.
+- Application role mapping.
+- Protected application endpoints.
+- Authorization middleware.
+- SCIM 2.0 REST endpoints.
+- Authentication and authorization validation.
+- External application connectivity through Cloudflare Tunnel.
+
+### 3.3 Application RBAC
+
+Implemented application-level authorization for four personas:
+
+| Persona | Access Model |
+|---|---|
+| Employee | Employee-authorized application resources |
+| Manager | Manager-authorized application resources |
+| Finance | Finance-specific application resources |
+| Administrator | Administrative application resources |
+
+Authorization is enforced using identity information, role mappings, session context, and Express middleware.
+
+The implementation follows a fail-closed model: missing, invalid, or insufficient authorization information does not grant protected access.
+
+### 3.4 SCIM 2.0 Provisioning
+
+Implemented SCIM 2.0 REST endpoints within the MI Expense Portal to support standardized identity lifecycle operations.
+
+Capabilities include:
+
+- SCIM user resource handling.
+- User creation and retrieval.
+- User update operations.
+- User lifecycle management.
+- Provisioning API validation.
+- Integration with application identity records.
+
+The provisioning implementation supports the project's broader Joiner-Mover-Leaver and identity lifecycle management objectives.
+
+### 3.5 Cloudflare Tunnel Connectivity
+
+Configured Cloudflare Tunnel to expose the locally hosted MI Expense Portal through external HTTPS connectivity.
+
+This provides a practical way to test application authentication and federation from outside the local application environment without directly opening inbound application ports.
+
+Cloudflare Access policies, centralized monitoring, and infrastructure automation remain separate roadmap enhancements.
+
+---
+
+## 4. Architecture
 
 ![Project 2 high-level architecture](./diagrams/architecture/project-2-high-level.png)
 
-## Core Capabilities
+### Complete Identity Federation Architecture
 
-### OIDC
-- Modern delegated authentication
-- Claims-based authorization decisions
-- Secure integration patterns for enterprise apps
+![Identity Federation and Zero Trust Platform](./architecture/identity-federation-zero-trust-platform.png)
+
+The architecture includes:
+
+- Microsoft Entra ID OIDC/OAuth 2.0 authentication.
+- Okta SAML 2.0 federation.
+- MI Expense Portal authentication routes.
+- Authentication callback processing.
+- Application session management.
+- Identity claims and role mapping.
+- Authorization middleware.
+- Protected application endpoints.
+- SCIM 2.0 provisioning.
+- Cloudflare Tunnel connectivity.
+- Testing, validation, and documentation.
+
+### Authentication Flow
+
+1. Workforce user selects an identity provider.
+2. Microsoft Entra ID or Okta authenticates the user.
+3. The identity provider returns the authentication response to the application.
+4. The application processes the authentication response.
+5. The application establishes an authenticated session.
+6. Identity information is mapped to application authorization context.
+7. Authorization middleware evaluates access to protected resources.
+
+### Authorization Flow
+
+1. The authenticated session identifies the user.
+2. Application identity and role information are evaluated.
+3. The authorization middleware checks the required permissions.
+4. Authorized requests proceed to protected application resources.
+5. Unauthorized requests are denied.
+
+---
+
+## 5. Core Capabilities
+
+### OIDC / OAuth 2.0
+
+- Modern authentication through Microsoft Entra ID.
+- OIDC authentication and application callback integration.
+- Identity claims processing.
+- Authenticated session establishment.
+- Application access through federated identity.
 
 ![OAuth/OIDC authentication flow](./diagrams/architecture/oauth-oidc-authentication-flow.png)
 
-### SAML
-- External identity federation for app access
-- Assertion validation and role mapping
-- Permission enforcement using explicit app claims
+### SAML 2.0
+
+- Okta-based enterprise application federation.
+- SAML authentication configuration.
+- Assertion and identity attribute processing.
+- Application callback integration.
+- Session establishment after successful authentication.
+- Authentication policy troubleshooting and remediation.
 
 ![SAML implementation architecture](./diagrams/architecture/SAML%20Implementation.png)
 
-### SCIM
-- Automated user and group lifecycle provisioning
-- Reduced manual access maintenance
-- Joiner, mover, and leaver alignment
+### SCIM 2.0
+
+- Standardized identity provisioning endpoints.
+- User lifecycle operations.
+- Application identity record management.
+- REST API provisioning validation.
+- Identity lifecycle integration.
 
 ![SCIM provisioning architecture](./diagrams/architecture/SCIM.png)
 
 ### RBAC
-- Explicit app assignment model
-- Role-based authorization enforced at the app layer
-- Fail-closed behavior for missing or invalid claims
+
+- Explicit application role assignments.
+- Employee, Manager, Finance, and Administrator personas.
+- Role-based authorization middleware.
+- Protected endpoint enforcement.
+- Least-privilege access.
+- Fail-closed authorization behavior.
 
 ![Application RBAC model](./diagrams/architecture/project-2-high-level.png)
 
-### Governance
-- Group-based entitlements and access reviews
-- Ownership and accountability at the application layer
-- Lifecycle governance for access decisions
+### Identity Governance
+
+- Group-based entitlements.
+- Access reviews.
+- Enterprise application governance.
+- Application permission governance.
+- Identity lifecycle governance.
+- Privileged access governance through PIM alignment.
 
 ![Group-based access governance](./diagrams/architecture/group-based-access-governance.mmd.png)
 
-### PIM
-- Privileged access governance model
-- Least-privilege controls for administrative access
+### Privileged Identity Management
+
+- Privileged access governance model.
+- Administrative role management.
+- Least-privilege administrative access.
+- Privileged access control principles.
 
 ![PIM implementation](./diagrams/architecture/PIM%20Implementation.png)
 
 ### Zero Trust
-- Device trust, compliance, and MDM alignment
-- Conditional Access-driven verification
-- Exception handling with governance and visibility
+
+- Identity-centered application access.
+- Explicit authorization decisions.
+- Least-privilege access enforcement.
+- MFA and Conditional Access alignment.
+- Device compliance and trust governance design.
+- Secure external application connectivity.
 
 ![Zero Trust device governance model](./diagrams/architecture/zero-trust/Zero%20trust%20device%20governance%20model.png)
 
-## Security Decisions
+---
 
-Key design principles behind the implementation:
+## 6. Security Decisions
 
-- **Least privilege:** Access is granted only through explicit entitlement paths
-- **Fail closed:** Missing or unknown role claims do not authorize access
-- **Strong identity assurance:** MFA and identity risk controls are part of the model
-- **Explicit assignments:** Access is controlled rather than assumed by default
-- **Governed exceptions:** Device and access exceptions are documented and reviewed
-- **Auditability:** Identity decisions are designed to be explainable and traceable
+| Security Principle | Implementation |
+|---|---|
+| Least Privilege | Access is granted through explicit authorization paths |
+| Fail Closed | Missing or invalid role information does not authorize access |
+| Strong Identity Assurance | MFA and identity risk controls are incorporated into the security model |
+| Explicit Assignment | Application access is controlled through assignments and authorization rules |
+| Separation of Duties | Application personas have distinct permission boundaries |
+| Secure Federation | Authentication is delegated to configured identity providers |
+| Session Security | Authenticated identity context is maintained through application sessions |
+| Governed Exceptions | Device and access exceptions are designed to be documented and reviewed |
+| Auditability | Authentication, authorization, and provisioning operations support investigation and traceability |
 
-## Validation & Evidence
+---
 
-The implementation includes validation for both authentication and authorization:
+## 7. Validation & Evidence
 
-- Entra app registration and configuration evidence
-- SAML assertion and role claim validation
-- Successful authentication and denied access responses
-- RBAC endpoint validation showing `200` and `403` behavior
-- Governance and access review evidence
-- Device trust and conditional access assessment artifacts
+The project includes implementation and validation evidence covering identity federation, authentication, application authorization, and provisioning.
 
-Example evidence:
+### Microsoft Entra ID
+
+- Application registration and configuration.
+- OIDC authentication.
+- Authentication callback validation.
+- Identity claims and application session handling.
+
+### Okta
+
+- SAML application configuration.
+- Identity provider integration.
+- Authentication callback processing.
+- Successful user authentication.
+- Authentication policy troubleshooting and remediation.
+
+### Application Authorization
+
+- Employee and Manager authorization validation.
+- Protected endpoint access testing.
+- Authorized HTTP `200` responses.
+- Unauthorized HTTP `403` responses.
+- Role-based access enforcement.
+
+### SCIM
+
+- SCIM endpoint validation.
+- User lifecycle API testing.
+- Provisioning request and response validation.
+
+### Connectivity
+
+- Cloudflare Tunnel connectivity.
+- External application access.
+- Authentication testing through externally accessible application URLs.
+
+### Evidence Examples
 
 ![SAML app registration overview](./screenshots/SAML/05-entra-idp-entra-setup.png)
 
@@ -119,28 +324,58 @@ Example evidence:
 
 ![SCIM provisioning evidence](./diagrams/architecture/SCIM.png)
 
+---
+
 ## 8. Repository Structure
 
 ```text
 02-Identity-Federation-Zero-Trust/
-├── applications/       Application registrations, enterprise apps, and service principals
-├── automation/         PowerShell, configuration, logs, reports, and Terraform automation
-├── ci-cd/               CI/CD workflows and GitHub Actions
-├── diagrams/            Architecture diagrams and exports
-├── documentation/       Requirements, implementation, authentication, and security docs
-├── federation/         Identity providers and SAML/OAuth/OIDC federation material
-├── infrastructure/      Terraform infrastructure definitions
-├── monitoring/          Audit, sign-in, provisioning logs, and detections
-├── provisioning/        SCIM provisioning configuration and documentation
-├── screenshots/         Implementation and validation evidence
-└── security/            Conditional Access and related security controls
+│
+├── README.md
+│
+├── applications/
+│   └── enterprise-apps/
+│       └── mi-expense-portal/
+│           ├── config/
+│           ├── middleware/
+│           ├── routes/
+│           ├── scim/
+│           ├── tests/
+│           ├── public/
+│           ├── views/
+│           ├── app.js
+│           └── package.json
+│
+├── architecture/
+│   └── identity-federation-zero-trust-platform.mmd
+│
+├── automation/
+├── diagrams/
+│   ├── architecture/
+│   └── project 2 hero image.png
+│
+├── documentation/
+│   ├── implementation/
+│   ├── authentication/
+│   └── security/
+│
+├── federation/
+├── infrastructure/
+├── monitoring/
+├── provisioning/
+├── screenshots/
+│   └── SAML/
+│
+└── security/
 ```
+
+---
 
 ## 9. Detailed Documentation
 
-This README is intentionally kept to a concise portfolio format. The deeper implementation detail, troubleshooting, and validation notes remain in the dedicated documentation files.
+This README provides a portfolio-level overview. Detailed implementation procedures, troubleshooting notes, and validation records are maintained in dedicated documentation files.
 
-### Architecture and technical references
+### Architecture and Technical References
 
 - [Project Charter](./documentation/Project-Charter.md)
 - [Business Requirements](./documentation/Business-Requirements.md)
@@ -153,12 +388,41 @@ This README is intentionally kept to a concise portfolio format. The deeper impl
 - [Enterprise Application Governance](./documentation/identity%20governance/enterprise-application-governance.md)
 - [Privileged Identity Management](./documentation/security/Privileged-Identity-Management(PIM).md)
 
-### Supporting architecture views
+### Supporting Architecture Views
 
 ![OAuth/OIDC authentication flow](./diagrams/architecture/oauth-oidc-authentication-flow.png)
 
 ![Group-based access governance](./diagrams/architecture/group-based-access-governance.mmd.png)
 
+---
+
 ## 10. Project Outcome
 
-This project demonstrates an end-to-end identity federation and Zero Trust capability: Microsoft Entra ID authenticates the workforce identity, the application validates the federation response, application roles determine authorization, and governance and device-aware controls add additional protection around access. The result is a well-governed, least-privilege application integration model that can be extended to additional enterprise and SaaS applications.
+Project 2 demonstrates a practical enterprise identity federation and application security implementation integrating Microsoft Entra ID and Okta with a Node.js/Express application.
+
+The platform supports federated authentication through OIDC/OAuth 2.0 and SAML 2.0, application session management, role-based authorization, SCIM 2.0 provisioning endpoints, and externally accessible application connectivity through Cloudflare Tunnel.
+
+The implementation validates authentication and authorization behavior, including successful access for authorized identities and denied access for insufficient permissions.
+
+The project demonstrates hands-on capabilities in:
+
+- Enterprise identity federation.
+- Microsoft Entra ID and Okta integration.
+- SAML 2.0 and OIDC authentication.
+- Application-level RBAC.
+- SCIM provisioning and identity lifecycle management.
+- Authentication and authorization troubleshooting.
+- API testing and validation.
+- Cloud application connectivity.
+- Security architecture documentation and evidence management.
+
+### Future Enhancements
+
+The next roadmap stages extend this implementation through:
+
+- Cloudflare Zero Trust Access policies.
+- Centralized identity and application monitoring.
+- Terraform infrastructure automation.
+- CI/CD integration and automated validation.
+
+**Project 2 milestone: Identity Federation & Application Authorization — Implemented and Validated.**

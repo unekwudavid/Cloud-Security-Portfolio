@@ -84,14 +84,24 @@ if(-not $Live)
     Write-Host "No changes will be applied."
     Write-Host "Run again with -Live."
     Write-Host ""
-
-    return
+}
+else
+{
+    Write-Host ""
+    Write-Host "========================================"
+    Write-Host " LIVE MODE"
+    Write-Host "========================================"
+    Write-Host ""
 }
 
 foreach($Employee in $Employees)
 {
     try
 {
+Write-Host ""
+Write-Host ("Processing Employee: {0} ({1})" -f $Employee.EmployeeID, "$($Employee.FirstName) $($Employee.LastName)")
+Write-Host "--------------------------------------------"
+
 # ======================================================
 # Retrieve Current State
 # ======================================================
@@ -111,6 +121,28 @@ $DesiredState.AdministrativeUnit = Get-MIAdministrativeUnit `
     -Employee $DesiredState `
     -Mappings $AUMappings
 
+# Resolve mapped target values once so preview, execution, and reporting agree.
+$CurrentDepartment = if ([string]::IsNullOrWhiteSpace($CurrentState.Department)) { $Employee.OldDepartment } else { $CurrentState.Department }
+$CurrentJobTitle = if ([string]::IsNullOrWhiteSpace($CurrentState.JobTitle)) { $Employee.OldJobTitle } else { $CurrentState.JobTitle }
+$CurrentCountry = if ([string]::IsNullOrWhiteSpace($CurrentState.Country)) { $Employee.OldCountry } else { $CurrentState.Country }
+
+$DesiredManagerUPN = $null
+$DesiredDepartment = ($DesiredState.Department -as [string]).Trim()
+foreach ($key in $ManagerMappings.Departments.PSObject.Properties.Name) {
+    if ((($key -as [string]).Trim()).ToLower() -eq $DesiredDepartment.ToLower()) {
+        $DesiredManagerUPN = $ManagerMappings.Departments.$key
+        break
+    }
+}
+
+$DesiredLicense = Get-MIRequiredLicense `
+    -Employee $DesiredState `
+    -Mappings $LicenseMappings
+
+$DesiredRole = Get-MIRequiredRBACRole `
+    -Employee $DesiredState `
+    -Mappings $RBACMappings
+
 # ======================================================
 # move result object
 # ======================================================
@@ -128,9 +160,9 @@ $MoveResult = [PSCustomObject]@{
 
     # BEFORE
 
-    DepartmentBefore = if ([string]::IsNullOrWhiteSpace($CurrentState.Department)) { $Employee.OldDepartment } else { $CurrentState.Department }
-    JobTitleBefore   = if ([string]::IsNullOrWhiteSpace($CurrentState.JobTitle)) { $Employee.OldJobTitle } else { $CurrentState.JobTitle }
-    CountryBefore    = if ([string]::IsNullOrWhiteSpace($CurrentState.Country)) { $Employee.OldCountry } else { $CurrentState.Country }
+    DepartmentBefore = $CurrentDepartment
+    JobTitleBefore   = $CurrentJobTitle
+    CountryBefore    = $CurrentCountry
 
     # AFTER
 
@@ -141,7 +173,7 @@ $MoveResult = [PSCustomObject]@{
     # Manager
 
     ManagerBefore = $CurrentState.Manager
-    ManagerAfter  = $DesiredState.Manager
+    ManagerAfter  = $DesiredManagerUPN
 
     # Administrative Unit
 
@@ -151,12 +183,12 @@ $MoveResult = [PSCustomObject]@{
     # License
 
     LicenseBefore = $CurrentState.License
-    LicenseAfter  = $DesiredState.License
+    LicenseAfter  = $DesiredLicense
 
     # RBAC
 
     RoleBefore = $CurrentState.Role
-    RoleAfter  = $DesiredState.Role
+    RoleAfter  = $DesiredRole
 
     ActionsExecuted = @()
 
@@ -186,19 +218,26 @@ Write-Host "========================================"
 Write-Host ""
 Write-Host "Current vs Desired"
 Write-Host "------------------"
-Write-Host ("Department      : {0} -> {1}" -f $CurrentState.Department, $DesiredState.Department)
-Write-Host ("Job Title       : {0} -> {1}" -f $CurrentState.JobTitle, $DesiredState.JobTitle)
-Write-Host ("Country         : {0} -> {1}" -f $CurrentState.Country, $DesiredState.Country)
+Write-Host ("Department      : {0} -> {1}" -f $CurrentDepartment, $DesiredState.Department)
+Write-Host ("Job Title       : {0} -> {1}" -f $CurrentJobTitle, $DesiredState.JobTitle)
+Write-Host ("Country         : {0} -> {1}" -f $CurrentCountry, $DesiredState.Country)
 Write-Host ("Admin Unit      : {0} -> {1}" -f $CurrentState.AdministrativeUnit, $DesiredState.AdministrativeUnit)
-Write-Host ("Manager         : {0} -> {1}" -f $CurrentState.Manager, $DesiredState.Manager)
-Write-Host ("License         : {0} -> {1}" -f $CurrentState.License, $DesiredState.License)
-Write-Host ("RBAC Role       : {0} -> {1}" -f $CurrentState.Role, $DesiredState.Role)
+Write-Host ("Manager         : {0} -> {1}" -f $(if ($CurrentState.Manager) { $CurrentState.Manager } else { "Not reported by Graph" }), $(if ($DesiredManagerUPN) { $DesiredManagerUPN } else { "No department mapping" }))
+Write-Host ("License         : {0} -> {1}" -f $(if ($CurrentState.License) { $CurrentState.License } else { "Not reported by Graph" }), $(if ($DesiredLicense) { $DesiredLicense } else { "No department mapping" }))
+Write-Host ("RBAC Role       : {0} -> {1}" -f $(if ($CurrentState.Role) { $CurrentState.Role } else { "Not reported by Graph" }), $(if ($DesiredRole) { $DesiredRole } else { "No role mapping" }))
 Write-Host ""
 
-$MovePlan | Format-Table -AutoSize
+if ($MovePlan.Tasks.Count -gt 0) {
+    $MovePlan.Tasks |
+        Select-Object Priority, Action, Property, Reason |
+        Format-Table -Wrap -AutoSize
+}
+else {
+    Write-Host "No changes required."
+}
 
-foreach ($Task in $MovePlan.Tasks) {
-    Write-Host ("Task {0} -> {1}" -f $Task.Action, $Task.Reason)
+if (-not $Live) {
+    continue
 }
 
 # ======================================================
@@ -231,6 +270,10 @@ if ($ObjectId -match '\s') {
     throw "Invalid object ID value for employee '$($Employee.EmployeeID)': '$ObjectId'"
 }
 
+if ([string]::IsNullOrWhiteSpace($ObjectId)) {
+    throw "Could not resolve an object ID for employee '$($Employee.EmployeeID)'."
+}
+
 if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
     foreach($Task in $MovePlan.Tasks)       
     {
@@ -239,12 +282,21 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
 
         "UpdateProfile" {
 
-            $ActionResult = Update-MIUserProfile `
-                -ObjectId $ObjectId `
-                -DesiredState $DesiredState
+            if (
+                $CurrentState.Department -eq $DesiredState.Department -and
+                $CurrentState.JobTitle -eq $DesiredState.JobTitle -and
+                $CurrentState.Country -eq $DesiredState.Country
+            ) {
+                $ActionResult = [PSCustomObject]@{ Status = 'No Change'; Reason = '' }
+            }
+            else {
+                $ActionResult = Update-MIUserProfile `
+                    -ObjectId $ObjectId `
+                    -DesiredState $DesiredState
+            }
 
             if (-not $ActionResult) {
-                $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+                $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'Profile update returned no result.' }
             }
 
             $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
@@ -266,39 +318,61 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
             -Employee $DesiredState `
             -Mappings $Mappings
 
+        $ManagedGroups = @($Mappings.Default)
+        foreach ($DepartmentGroups in $Mappings.Departments.PSObject.Properties.Value) {
+            $ManagedGroups += @($DepartmentGroups)
+        }
+        foreach ($RegionGroups in $Mappings.Regions.PSObject.Properties.Value) {
+            $ManagedGroups += @($RegionGroups)
+        }
+        $ManagedGroups = @($ManagedGroups | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Sort-Object -Unique)
+
         $ActionResult = Update-MIUserGroups `
             -ObjectId $ObjectId `
-            -DesiredGroups $DesiredGroups
+            -DesiredGroups $DesiredGroups `
+            -ManagedGroups $ManagedGroups
 
         if (-not $ActionResult) {
-            $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+            $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'Group reconciliation returned no result.' }
         }
 
-        $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
-            " : $($ActionResult.Reason)"
+        $GroupChanges = @()
+        if ($ActionResult.Added.Count -gt 0) {
+            $GroupChanges += "Added: $($ActionResult.Added -join ', ')"
+        }
+        if ($ActionResult.Removed.Count -gt 0) {
+            $GroupChanges += "Removed: $($ActionResult.Removed -join ', ')"
+        }
+        if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
+            $GroupChanges += $ActionResult.Reason
+        }
+        $GroupChangeSuffix = if ($GroupChanges.Count -gt 0) {
+            " : $($GroupChanges -join '; ')"
         }
         else {
             ""
         }
 
         $MoveResult.ActionsExecuted += (
-            "Groups updated - {0}{1}" -f $ActionResult.Status, $ReasonSuffix
+            "Groups updated - {0}{1}" -f $ActionResult.Status, $GroupChangeSuffix
         )
 
     }
 
     "UpdateAdministrativeUnit" {
 
-        $DesiredAU = Get-MIAdministrativeUnit `
-            -Employee $DesiredState `
-            -Mappings $AUMappings
-
-        $ActionResult = Update-MIAdministrativeUnit `
-            -ObjectId $ObjectId `
-            -DesiredAdministrativeUnit $DesiredAU
+        $DesiredAU = $DesiredState.AdministrativeUnit
+        if ([string]::IsNullOrWhiteSpace($DesiredAU)) {
+            $ActionResult = [PSCustomObject]@{ Status = 'Skipped'; Reason = "No administrative unit mapping found for country '$($DesiredState.Country)'." }
+        }
+        else {
+            $ActionResult = Update-MIAdministrativeUnit `
+                -ObjectId $ObjectId `
+                -DesiredAdministrativeUnit $DesiredAU
+        }
 
         if (-not $ActionResult) {
-            $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+            $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'Administrative Unit reconciliation returned no result.' }
         }
 
         $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
@@ -316,17 +390,7 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
 
     "UpdateManager" {
 
-        $DesiredDepartment = ($DesiredState.Department -as [string]).Trim()
-        $Manager = $null
-
-        foreach ($key in $ManagerMappings.Departments.PSObject.Properties.Name) {
-            if ((($key -as [string]).Trim()).ToLower() -eq $DesiredDepartment.ToLower()) {
-                $Manager = $ManagerMappings.Departments.$key
-                break
-            }
-        }
-
-        if ([string]::IsNullOrWhiteSpace($Manager)) {
+        if ([string]::IsNullOrWhiteSpace($DesiredManagerUPN)) {
             $ActionResult = [PSCustomObject]@{ Status = 'Skipped'; Reason = "No manager mapping found for department '$DesiredDepartment'." }
             $MoveResult.ActionsExecuted += ("Manager update - {0} : {1}" -f $ActionResult.Status, $ActionResult.Reason)
             continue
@@ -334,10 +398,10 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
 
         $ActionResult = Update-MIUserManager `
             -ObjectId $ObjectId `
-            -ManagerUPN $Manager
+            -ManagerUPN $DesiredManagerUPN
 
         if (-not $ActionResult) {
-            $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+            $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'Manager reconciliation returned no result.' }
         }
 
         $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
@@ -355,16 +419,17 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
 
     "UpdateLicense" {
 
-        $License = Get-MIRequiredLicense `
-            -Employee $DesiredState `
-            -Mappings $LicenseMappings
-
-        $ActionResult = Update-MIUserLicense `
-            -ObjectId $ObjectId `
-            -SkuPartNumber $License
+        if ([string]::IsNullOrWhiteSpace($DesiredLicense)) {
+            $ActionResult = [PSCustomObject]@{ Status = 'Skipped'; Reason = "No license mapping found for department '$DesiredDepartment'." }
+        }
+        else {
+            $ActionResult = Update-MIUserLicense `
+                -ObjectId $ObjectId `
+                -SkuPartNumber $DesiredLicense
+        }
 
         if (-not $ActionResult) {
-            $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+            $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'License reconciliation returned no result.' }
         }
 
         $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
@@ -382,16 +447,17 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
 
     "UpdateRBAC" {
 
-       $Role = Get-MIRequiredRBACRole `
-    -Employee $DesiredState `
-    -Mappings $RBACMappings
-
-        $ActionResult = Update-MIUserRBAC `
-            -ObjectId $ObjectId `
-            -RoleName $Role
+        if ($CurrentState.Role -eq $DesiredRole) {
+            $ActionResult = [PSCustomObject]@{ Status = 'No Change'; Reason = '' }
+        }
+        else {
+            $ActionResult = Update-MIUserRBAC `
+                -ObjectId $ObjectId `
+                -RoleName $DesiredRole
+        }
 
         if (-not $ActionResult) {
-            $ActionResult = [PSCustomObject]@{ Status = 'Completed'; Reason = '' }
+            $ActionResult = [PSCustomObject]@{ Status = 'Failed'; Reason = 'RBAC reconciliation returned no result.' }
         }
 
         $ReasonSuffix = if ($ActionResult.PSObject.Properties.Name -contains 'Reason' -and $ActionResult.Reason) {
@@ -409,7 +475,12 @@ if (-not [string]::IsNullOrWhiteSpace($ObjectId)) {
         }
     }
 }
-$MoveResult.Status = "Completed"
+$MoveResult.Status = if (@($MoveResult.ActionsExecuted | Where-Object { $_ -match ' - Failed(?:\s|$)' }).Count -gt 0) {
+    "Failed"
+}
+else {
+    "Completed"
+}
 
 #move duration
 $MoveResult.Duration =
@@ -449,13 +520,16 @@ $MoveResults.Add($MoveResult)
                 Status            = "Failed"
                 Duration          = $null
                 Timestamp         = Get-Date
+                ActionsExecuted   = @("Workflow failed before action results were produced: $($_.Exception.Message)")
             }
         )
     }
 }
 
 
-
+if (-not $Live) {
+    return
+}
 
 # ==========================================
 # Export Move Report
@@ -510,7 +584,11 @@ RoleBefore,
 RoleAfter,
 Status,
 Duration,
-Timestamp |
+Timestamp,
+@{
+    Name = "ActionsExecuted"
+    Expression = { $_.ActionsExecuted -join "; " }
+} |
 Export-Csv `
 $ReportFile `
 -NoTypeInformation
@@ -594,6 +672,15 @@ else
         JobTitleAfter,
         Status |
     Format-Table -AutoSize
+
+    foreach ($MoveResult in $MoveResults) {
+        Write-Host ""
+        Write-Host ("Actions for {0} ({1})" -f $MoveResult.DisplayName, $MoveResult.EmployeeId)
+        Write-Host "---------------------------------------------------------"
+        foreach ($Action in $MoveResult.ActionsExecuted) {
+            Write-Host " - $Action"
+        }
+    }
 
     Write-Host ""
     Write-Host "Report : $ReportFile" -ForegroundColor Green

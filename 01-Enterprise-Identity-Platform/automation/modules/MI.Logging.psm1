@@ -5,6 +5,9 @@ MI.Logging - logging utilities for MI automation.
 Provides logging support used by all MI automation modules.
 #>
 
+# ============================================================
+# Centralized logging helper used across the MI automation modules.
+# ============================================================
 function Write-MILog {
     [CmdletBinding()]
     param(

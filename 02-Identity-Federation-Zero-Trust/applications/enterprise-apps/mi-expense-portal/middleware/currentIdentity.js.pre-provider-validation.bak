@@ -1,0 +1,79 @@
+const fs = require("fs");
+const path = require("path");
+
+const roleMappingPath = path.join(
+    __dirname,
+    "..",
+    "config",
+    "roleMapping.json"
+);
+
+const roleMapping = JSON.parse(
+    fs.readFileSync(roleMappingPath, "utf8")
+);
+
+const KNOWN_ROLES = new Set([
+    "Employee",
+    "Manager",
+    "Finance",
+    "Admin"
+]);
+
+function getCurrentIdentity(req) {
+    if (!req.session) {
+        return null;
+    }
+
+    let provider;
+    let username = null;
+    let displayName = null;
+    let tokenRoles = [];
+
+    if (req.session.account) {
+        provider = "entra-oidc";
+        username = req.session.account.username || null;
+        displayName = req.session.account.name || null;
+
+        const roles = req.session.idTokenClaims?.roles;
+
+        if (Array.isArray(roles)) {
+            tokenRoles = roles.filter(
+                role => typeof role === "string"
+            );
+        }
+    } else if (req.session.samlUser) {
+        provider = "entra-saml";
+    } else if (req.session.oktaSamlUser) {
+        provider = "okta-saml";
+    } else {
+        return null;
+    }
+
+    const providerPolicy = roleMapping.providers[provider];
+
+    if (!providerPolicy) {
+        return null;
+    }
+
+    let approvedRoles = [];
+
+    if (
+        provider === "entra-oidc" &&
+        providerPolicy.mode === "trusted-token-roles"
+    ) {
+        approvedRoles = tokenRoles.filter(
+            role =>
+                KNOWN_ROLES.has(role) &&
+                providerPolicy.allowedRoles.includes(role)
+        );
+    }
+
+    return {
+        provider,
+        username,
+        displayName,
+        roles: approvedRoles
+    };
+}
+
+module.exports = { getCurrentIdentity };

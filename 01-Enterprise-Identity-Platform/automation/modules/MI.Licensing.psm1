@@ -5,6 +5,10 @@ MI.Licensing - license automation helpers.
 Contains functions for tenant license discovery, required license resolution, and user license assignment.
 #>
 
+# ============================================================
+# Load the licensing rules that map employee attributes to the
+# required Microsoft 365 or Entra license assignments.
+# ============================================================
 function Get-MILicenseMappings {
     [CmdletBinding()]
     param(
@@ -19,6 +23,9 @@ function Get-MILicenseMappings {
     Get-Content $Path -Raw | ConvertFrom-Json
 }
 
+# ============================================================
+# Discover all licenses currently assigned to the tenant.
+# ============================================================
 function Get-MITenantLicenses {
     [CmdletBinding()]
     param()

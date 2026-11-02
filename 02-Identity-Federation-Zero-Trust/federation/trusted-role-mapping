@@ -1,0 +1,31 @@
+## Trusted Role Mapping and Authorization Validation
+
+### Objective
+
+Implement provider-aware identity normalization and role-based authorization for the Mustard Innovations Expense Portal across Microsoft Entra ID OIDC and SAML authentication.
+
+### Implementation
+
+- Added provider-specific role-mapping policies in `config/roleMapping.json`.
+- Implemented normalized identity handling in `middleware/currentIdentity.js`.
+- Updated `middleware/authorization.js` to enforce trusted role-mapping policies and deny access when the provider or required role is not authorized.
+- Updated `routes/authorization.js` to use the normalized identity rather than an OIDC-specific session property.
+- Kept Okta SAML authorization disabled pending explicit role-mapping configuration and validation.
+
+### Validation
+
+For an Employee account, both Microsoft Entra OIDC and SAML produced the expected authorization results:
+
+| Endpoint | Expected result |
+|---|---|
+| `/authorization/employee` | `200 OK` |
+| `/authorization/manager` | `403 Forbidden` |
+| `/authorization/finance` | `403 Forbidden` |
+| `/authorization/admin` | `403 Forbidden` |
+
+The `currentIdentity` unit tests also passed, including role allowlisting, rejection of unapproved roles, fail-closed handling for unknown providers, and denial of Okta role mapping.
+
+### Security Outcome
+
+The application now separates authentication from authorization and uses a normalized identity model across the two validated Entra authentication protocols. Role checks remain enforced at the protected endpoints, with unapproved roles and unconfigured provider mappings denied.
+

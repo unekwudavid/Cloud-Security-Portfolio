@@ -104,6 +104,23 @@ catch {
     exit 1
 }
 
+# Load assignment mappings for both preview and live execution.
+$Mappings = Get-MIGroupMappings `
+    -Path (Join-Path $PSScriptRoot "..\configuration\GroupMappings.json")
+
+$ManagerMappings = Get-MIManagerMappings `
+    -Path (Join-Path $PSScriptRoot "..\configuration\ManagerMappings.json")
+
+$AUMappings = Get-MIAUMappings `
+    -Path (Join-Path $PSScriptRoot "..\configuration\AdministrativeUnits.json")
+
+$LicenseMappings = Get-MILicenseMappings `
+    -Path (Join-Path $PSScriptRoot "..\configuration\LicenseMappings.json")
+
+$RBACMappings = Get-Content `
+    (Join-Path $PSScriptRoot "..\configuration\RBACMappings.json") -Raw |
+    ConvertFrom-Json
+
 #preview mode
 if (-not $Live) {
 
@@ -113,36 +130,126 @@ if (-not $Live) {
     Write-Host "==============================================" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "No users will be created."
-    Write-Host "Run the script with -Live to provision users."
     Write-Host ""
 
+    $PreviewResults = [System.Collections.Generic.List[object]]::new()
+
+    foreach ($Employee in ($Employees | Select-Object -First $Limit)) {
+
+        $Identity = New-MIUserBody -Employee $Employee -Config $Config
+        $UserByUPN = @()
+        $UsersByEmployeeId = @()
+        $LookupFailed = $false
+
+        try {
+            $UserByUPN = @(
+                Get-MgUser `
+                    -Filter "userPrincipalName eq '$($Identity.UPN)'" `
+                    -Property Id,DisplayName,UserPrincipalName,EmployeeId,Department,JobTitle,Country,AccountEnabled `
+                    -ErrorAction Stop
+            )
+
+            if (-not [string]::IsNullOrWhiteSpace($Employee.EmployeeID)) {
+                $UsersByEmployeeId = @(
+                    Get-MgUser `
+                        -Filter "employeeId eq '$($Employee.EmployeeID)'" `
+                        -Property Id,DisplayName,UserPrincipalName,EmployeeId `
+                        -ErrorAction Stop
+                )
+            }
+        }
+        catch {
+            $LookupFailed = $true
+            $LookupError = $_.Exception.Message
+        }
+
+        $RequiredGroups = @(Get-MIRequiredGroups -Employee $Employee -Mappings $Mappings)
+        $AdministrativeUnit = Get-MIAdministrativeUnit -Employee $Employee -Mappings $AUMappings
+        $ManagerUPN = $ManagerMappings.Departments.$($Employee.Department)
+        $RequiredLicense = Get-MIRequiredLicense -Employee $Employee -Mappings $LicenseMappings
+        $RequiredRole = Get-MIRequiredRBACRole -Employee $Employee -Mappings $RBACMappings
+
+        Write-Host ""
+        Write-Host "Employee: $($Identity.DisplayName) ($($Employee.EmployeeID))" -ForegroundColor Cyan
+        Write-Host "Target UPN       : $($Identity.UPN)"
+        Write-Host "Department/Title : $($Employee.Department) / $($Employee.JobTitle)"
+        Write-Host "Country          : $($Employee.Country)"
+
+        if ($LookupFailed) {
+            $PreviewStatus = "Lookup Failed"
+            Write-Host "Directory lookup : FAILED - $LookupError" -ForegroundColor Red
+            Write-Host "Planned outcome  : Cannot determine whether the account exists; no changes made." -ForegroundColor Red
+        }
+        else {
+            foreach ($ExistingUser in $UserByUPN) {
+                Write-Host ""
+                Write-Host "Existing account match (UPN)" -ForegroundColor Yellow
+                Write-Host "  Display name   : $($ExistingUser.DisplayName)"
+                Write-Host "  UPN            : $($ExistingUser.UserPrincipalName)"
+                Write-Host "  Object ID      : $($ExistingUser.Id)"
+                Write-Host "  Employee ID    : $(if ($ExistingUser.EmployeeId) { $ExistingUser.EmployeeId } else { '<blank>' })"
+                Write-Host "  Department     : $($ExistingUser.Department)"
+                Write-Host "  Job title      : $($ExistingUser.JobTitle)"
+                Write-Host "  Country        : $($ExistingUser.Country)"
+                Write-Host "  Account enabled: $($ExistingUser.AccountEnabled)"
+            }
+
+            foreach ($IdMatch in $UsersByEmployeeId | Where-Object { $_.Id -notin $UserByUPN.Id }) {
+                Write-Host ""
+                Write-Host "Employee ID conflict on another account" -ForegroundColor Red
+                Write-Host "  Employee ID    : $($IdMatch.EmployeeId)"
+                Write-Host "  Account        : $($IdMatch.DisplayName) <$($IdMatch.UserPrincipalName)>"
+                Write-Host "  Object ID      : $($IdMatch.Id)"
+            }
+
+            if ($UserByUPN.Count -gt 1 -or @($UsersByEmployeeId | Where-Object { $_.Id -notin $UserByUPN.Id }).Count -gt 0) {
+                $PreviewStatus = "Conflict"
+                Write-Host "Planned outcome  : Resolve the identity conflict before provisioning." -ForegroundColor Red
+            }
+            elseif ($UserByUPN.Count -eq 1) {
+                $PreviewStatus = "Already Exists"
+                Write-Host "Planned outcome  : User creation will be skipped because this UPN already exists." -ForegroundColor Yellow
+                if ($UserByUPN[0].EmployeeId -eq $Employee.EmployeeID) {
+                    Write-Host "Employee ID check: Already assigned and matches the HR record."
+                }
+                elseif ([string]::IsNullOrWhiteSpace($UserByUPN[0].EmployeeId)) {
+                    Write-Host "Employee ID check: Not assigned; Stage 3 can backfill $($Employee.EmployeeID)."
+                }
+                else {
+                    Write-Host "Employee ID check: MISMATCH - account has '$($UserByUPN[0].EmployeeId)', HR record has '$($Employee.EmployeeID)'." -ForegroundColor Red
+                }
+            }
+            else {
+                $PreviewStatus = "Would Create"
+                Write-Host "Planned outcome  : Create a new account." -ForegroundColor Green
+            }
+        }
+
+        Write-Host "Target assignments (only applied to newly created accounts by this workflow):"
+        Write-Host "  Groups         : $(if ($RequiredGroups.Count) { $RequiredGroups -join ', ' } else { '<none mapped>' })"
+        Write-Host "  Admin unit     : $(if ($AdministrativeUnit) { $AdministrativeUnit } else { '<none mapped>' })"
+        Write-Host "  Manager        : $(if ($ManagerUPN) { $ManagerUPN } else { '<none mapped>' })"
+        Write-Host "  License        : $(if ($RequiredLicense) { $RequiredLicense } else { '<none mapped>' })"
+        Write-Host "  RBAC role      : $(if ($RequiredRole) { $RequiredRole } else { '<none mapped>' })"
+
+        $PreviewResults.Add([PSCustomObject]@{
+            EmployeeID = $Employee.EmployeeID
+            DisplayName = $Identity.DisplayName
+            UserPrincipalName = $Identity.UPN
+            Status = $PreviewStatus
+            ExistingEmployeeId = if ($UserByUPN.Count -eq 1) { $UserByUPN[0].EmployeeId } else { $null }
+        })
+    }
+
+    Write-Host ""
+    Write-Host "Preview outcome summary"
+    Write-Host "-----------------------"
+    $PreviewResults | Format-Table EmployeeID, DisplayName, UserPrincipalName, Status, ExistingEmployeeId -AutoSize
+    Write-Host "Preview only: no users or assignments were changed."
+    Write-Host "Run the script with -Live to execute."
     return
 
 }
-  #get group mappings 
-$Mappings = Get-MIGroupMappings `
-    -Path (Join-Path $PSScriptRoot "..\configuration\GroupMappings.json")
-
- #get manager mappings
- $ManagerMappings = Get-MIManagerMappings `
-    -Path (Join-Path $PSScriptRoot "..\configuration\ManagerMappings.json")
-
-  #get administrative unit mappings
-$AUMappings = Get-MIAUMappings `
-    -Path (Join-Path $PSScriptRoot "..\configuration\AdministrativeUnits.json")    
-
-#get license mappings
-$LicenseMappings = Get-MILicenseMappings `
-    -Path (Join-Path $PSScriptRoot "..\configuration\LicenseMappings.json") 
-    
-# Get RBAC mappings
-$RBACMappings = Get-Content `
-(
-Join-Path $PSScriptRoot `
-"..\configuration\RBACMappings.json"
-) |
-ConvertFrom-Json    
-
 
 foreach ($Employee in ($Employees | Select-Object -First $Limit)) {
 

@@ -1,4 +1,6 @@
 EmployeeID,FirstName,LastName,OldDepartment,NewDepartment,OldJobTitle,NewJobTitle,OldCountry,NewCountry,ChangeReason
+MI-0080,Alex,Jones,Finance,HR,Finance Manager,HR Manager,Canada,United Kingdom,Internal Transfer
+MI-0070,Test,Employee,Engineering,HR,Software Engineer,HR Manager,Nigeria,United Kingdom,Department Transfer
 MI-0008,John,Davis,Finance,Engineering,Finance Manager,DevOps Engineer,Nigeria,Canada,Promotion
 MI-0017,James,White,Security Operations,Security Operations,SOC Manager,SOC Manager,Nigeria,Nigeria,No Change
 MI-0023,Olivia,James,HR,HR Specialist,HR Specialist,Canada,Nigeria,No Change

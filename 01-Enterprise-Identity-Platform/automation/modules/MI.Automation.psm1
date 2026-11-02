@@ -1,8 +1,14 @@
 <#
 .SYNOPSIS
-MI.Automation - wrapper module for MI automation submodules.
+MI.Automation - wrapper module for the MI identity automation stack.
 .DESCRIPTION
-Loads and exports functions from the MI.* automation modules, providing a single import point for enterprise automation scripts.
+This module serves as the central import point for the broader MI automation library.
+It loads the individual Graph-powered helper modules used for provisioning, role mapping,
+management assignments, licensing, and lifecycle workflows.
+
+NOTES
+Use this wrapper when scripts need a single module import instead of importing each
+MI.* helper independently.
 #>
 
 $moduleRoot = Split-Path -Parent $MyInvocation.MyCommand.Path

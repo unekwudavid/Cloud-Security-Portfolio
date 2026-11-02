@@ -6,6 +6,10 @@ MI.Movers - Identity lifecycle automation.
 Contains reusable functions for employee transfer,
 promotion and department changes.
 
+The module captures the current identity state, defines the target
+state after a move or promotion, and compares both states to build
+an actionable remediation plan.
+
 AUTHOR
 David Adama
 
@@ -13,7 +17,10 @@ VERSION
 1.0
 #>
 
-#current state
+# ============================================================
+# Capture the current user state before applying any transfer or
+# reclassification changes.
+# ============================================================
 function Get-MICurrentUserState {
 
     [CmdletBinding()]
@@ -139,7 +146,9 @@ function Get-MICurrentUserState {
 
 }
 
-#desired state
+# ============================================================
+# Build the target state for a user after a move or role change.
+# ============================================================
 function Get-MIDesiredUserState {
 
     [CmdletBinding()]
@@ -234,107 +243,44 @@ function New-MIMovePlan {
 
     )
 
-    $Tasks = New-Object System.Collections.Generic.List[object]
-
-    # Shared profile changes for department, job title, or country.
-    if ($Changes.DepartmentChanged -or $Changes.JobTitleChanged -or $Changes.CountryChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
+    $ExecutionPlan = @(
+        [PSCustomObject]@{
             Action   = "UpdateProfile"
             Property = "Profile"
             Priority = 1
-            Reason   = "Department, job title, or country changed."
-        })
-
-    }
-
-    # Groups should reconcile for department or country changes.
-    if ($Changes.DepartmentChanged -or $Changes.CountryChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
+            Reason   = "Reconcile department, job title, and country."
+        }
+        [PSCustomObject]@{
             Action   = "UpdateGroups"
             Property = "Groups"
             Priority = 2
-            Reason   = "Required group membership is derived from department or country changes."
-        })
-
-    }
-
-    # Department changes may require manager reassignment.
-    if ($Changes.DepartmentChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
-            Action   = "UpdateManager"
-            Property = "Department"
-            Priority = 3
-            Reason   = "Department change triggers manager reconciliation."
-        })
-
-    }
-
-    # Administrative unit should reconcile when the observed AU state or country target changes.
-    if ($Changes.AdministrativeUnitChanged -or $Changes.CountryChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
-            Action   = "UpdateAdministrativeUnit"
-            Property = "Country"
-            Priority = 4
-            Reason   = "Observed AU or target country requires administrative-unit reconciliation."
-        })
-
-    }
-
-    # RBAC should reconcile once for department or job title changes.
-    if ($Changes.DepartmentChanged -or $Changes.JobTitleChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
-            Action   = "UpdateRBAC"
-            Property = "RBAC"
-            Priority = 5
-            Reason   = "Department or job title changed so role assignment should be re-evaluated."
-        })
-
-    }
-
-    #
-    # Manager Change
-    #
-
-    if ($Changes.ManagerChanged) {
-
-        $Tasks.Add([PSCustomObject]@{
+            Reason   = "Reconcile groups required by department and country."
+        }
+        [PSCustomObject]@{
             Action   = "UpdateManager"
             Property = "Manager"
-            Priority = 1
-            Reason   = "Manager field changed explicitly in the source data."
-        })
-
-    }
-
-    #
-    # License Change (optional)
-    #
-
-    if ($Changes.PSObject.Properties.Name -contains "LicenseChanged") {
-
-        if ($Changes.LicenseChanged) {
-
-            $Tasks.Add([PSCustomObject]@{
-                Action   = "UpdateLicense"
-                Property = "License"
-                Priority = 5
-                Reason   = "License entitlements changed in the desired state."
-            })
-
+            Priority = 3
+            Reason   = "Reconcile the manager mapped to the target department."
         }
-
-    }
-
-    #
-    # Sort execution order
-    #
-
-    $ExecutionPlan = $Tasks | Sort-Object Priority
+        [PSCustomObject]@{
+            Action   = "UpdateAdministrativeUnit"
+            Property = "AdministrativeUnit"
+            Priority = 4
+            Reason   = "Reconcile the administrative unit mapped to the target country."
+        }
+        [PSCustomObject]@{
+            Action   = "UpdateLicense"
+            Property = "License"
+            Priority = 5
+            Reason   = "Reconcile the license mapped to the target department."
+        }
+        [PSCustomObject]@{
+            Action   = "UpdateRBAC"
+            Property = "RBAC"
+            Priority = 6
+            Reason   = "Reconcile the role mapped to the target department and job title."
+        }
+    )
 
     #
     # Return move plan
@@ -342,7 +288,14 @@ function New-MIMovePlan {
 
     [PSCustomObject]@{
 
-        HasChanges = ($ExecutionPlan.Count -gt 0)
+        HasChanges = (
+            $Changes.DepartmentChanged -or
+            $Changes.JobTitleChanged -or
+            $Changes.CountryChanged -or
+            $Changes.AdministrativeUnitChanged -or
+            ($Changes.PSObject.Properties.Name -contains "LicenseChanged" -and $Changes.LicenseChanged) -or
+            ($Changes.PSObject.Properties.Name -contains "RoleChanged" -and $Changes.RoleChanged)
+        )
 
         TaskCount  = $ExecutionPlan.Count
 
@@ -420,11 +373,16 @@ function Update-MIUserGroups {
         [string]$ObjectId,
 
         [Parameter(Mandatory)]
-        [array]$DesiredGroups
+        [array]$DesiredGroups,
+
+        [Parameter(Mandatory)]
+        [string[]]$ManagedGroups
 
     )
 
     Write-MILog "Reconciling group memberships..." "INFO"
+    $AddedGroups = [System.Collections.Generic.List[string]]::new()
+    $RemovedGroups = [System.Collections.Generic.List[string]]::new()
 
     try {
 
@@ -434,7 +392,8 @@ function Update-MIUserGroups {
 
         $CurrentGroups = Get-MgUserMemberOf `
             -UserId $ObjectId `
-            -All |
+            -All `
+            -ErrorAction Stop |
             Where-Object {$_.AdditionalProperties.'@odata.type' -eq '#microsoft.graph.group'} |
             ForEach-Object { $_.AdditionalProperties.displayName }
 
@@ -450,7 +409,7 @@ function Update-MIUserGroups {
 
         $GroupsToRemove = $CurrentGroups | Where-Object {
 
-            $_ -notin $DesiredGroups
+            $_ -in $ManagedGroups -and $_ -notin $DesiredGroups
 
         }
 
@@ -462,10 +421,21 @@ function Update-MIUserGroups {
 
             Write-MILog "Adding to $GroupName" "INFO"
 
-            Add-MIUserToGroups `
-                -UserId $ObjectId `
-                -Groups @($GroupName)
+            $Group = Get-MgGroup `
+                -Filter "displayName eq '$GroupName'" `
+                -ErrorAction Stop
 
+            if (-not $Group) {
+                throw "Group not found: $GroupName"
+            }
+
+            $Body = @{ "@odata.id" = "https://graph.microsoft.com/v1.0/directoryObjects/$ObjectId" }
+            New-MgGroupMemberByRef `
+                -GroupId $Group.Id `
+                -BodyParameter $Body `
+                -ErrorAction Stop
+
+            $AddedGroups.Add($GroupName)
         }
 
         #
@@ -477,28 +447,37 @@ function Update-MIUserGroups {
             Write-MILog "Removing from $GroupName" "INFO"
 
             $Group = Get-MgGroup `
-                -Filter "displayName eq '$GroupName'"
+                -Filter "displayName eq '$GroupName'" `
+                -ErrorAction Stop
 
-            if ($Group) {
-
-                Remove-MgGroupMemberByRef `
-                    -GroupId $Group.Id `
-                    -DirectoryObjectId $ObjectId `
-                    -ErrorAction Stop
-
+            if (-not $Group) {
+                throw "Group not found: $GroupName"
             }
+
+            Remove-MgGroupMemberByRef `
+                -GroupId $Group.Id `
+                -DirectoryObjectId $ObjectId `
+                -ErrorAction Stop
+
+            $RemovedGroups.Add($GroupName)
 
         }
 
-        Write-MILog "Group reconciliation completed." "SUCCESS"
+        $Status = if ($AddedGroups.Count -gt 0 -or $RemovedGroups.Count -gt 0) {
+            "Updated"
+        }
+        else {
+            "No Change"
+        }
+
+        Write-MILog "Group reconciliation completed: $Status." "SUCCESS"
 
         return [PSCustomObject]@{
 
             Success = $true
-
-            Added = $GroupsToAdd
-
-            Removed = $GroupsToRemove
+            Status  = $Status
+            Added   = @($AddedGroups)
+            Removed = @($RemovedGroups)
 
         }
 
@@ -510,8 +489,10 @@ function Update-MIUserGroups {
         return [PSCustomObject]@{
 
             Success = $false
-
-            Reason = $_.Exception.Message
+            Status  = "Failed"
+            Added   = @($AddedGroups)
+            Removed = @($RemovedGroups)
+            Reason  = $_.Exception.Message
 
         }
 

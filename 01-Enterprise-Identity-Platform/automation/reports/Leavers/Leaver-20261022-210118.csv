@@ -1,0 +1,2 @@
+"RunId","EmployeeId","DisplayName","Department","JobTitle","Country","Status","Duration","Timestamp","PlannedActions","ActionsExecuted"
+"9a49970e-db9d-47a6-a378-6960338bf2d3","MI-0070","Test Employee","HR","HR Manager","United Kingdom","Completed","00:00:14.9585902","10/22/2026 9:01:04 PM","RemoveRBAC; DisableAccount; ClearManager; RevokeSessions; RemoveGroups; ArchiveMailbox","RemoveRBAC; DisableAccount; ClearManager; RevokeSessions; RemoveGroups; ArchiveMailbox"

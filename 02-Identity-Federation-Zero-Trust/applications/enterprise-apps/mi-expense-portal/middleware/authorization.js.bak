@@ -1,0 +1,31 @@
+const { getCurrentIdentity } = require("./currentIdentity");
+
+function requireRole(requiredRole) {
+return (req, res, next) => {
+const identity = getCurrentIdentity(req);
+
+    // Authentication check
+    if (!identity) {
+        return res.status(401).send("Authentication required.");
+    }
+
+    // Only roles from the existing Entra OIDC ID token
+    // are trusted by this initial implementation.
+    if (identity.provider !== "entra-oidc") {
+        return res.status(403).send("Forbidden.");
+    }
+
+    // Authorization check
+    if (!identity.roles.includes(requiredRole)) {
+        return res.status(403).send("Forbidden.");
+    }
+
+    // Make the normalized identity available to downstream routes.
+    req.currentIdentity = identity;
+
+    next();
+};
+
+}
+
+module.exports = { requireRole };

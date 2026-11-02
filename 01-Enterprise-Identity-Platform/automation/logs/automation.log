@@ -1392,3 +1392,253 @@ Check the spelling of the name, or if a path was included, verify that the path 
 [2026-08-08 14:43:04] [INFO] Completed : 1
 [2026-08-08 14:43:04] [INFO] Failed    : 0
 [2026-08-08 14:43:04] [INFO] Completed at : 08/08/2026 14:43:04
+[2026-10-21 17:58:45] [INFO] Processing employee MI-0070
+[2026-10-21 17:58:53] [INFO] Creating user test.employee@daveshub.onmicrosoft.com
+[2026-10-21 17:58:53] [SUCCESS] User created successfully.
+[2026-10-21 17:58:54] [INFO] Starting group assignment...
+[2026-10-21 17:58:54] [INFO] Searching for group: SG-AllCompany
+[2026-10-21 17:58:58] [SUCCESS] SG-AllCompany assigned successfully.
+[2026-10-21 17:58:58] [INFO] Searching for group: SG-Engineering
+[2026-10-21 17:58:59] [SUCCESS] SG-Engineering assigned successfully.
+[2026-10-21 17:58:59] [SUCCESS] Group assignment completed.
+[2026-10-21 17:58:59] [INFO] Assigning Administrative Unit MI-Nigeria
+[2026-10-21 17:59:04] [SUCCESS] MI-Nigeria assigned successfully
+[2026-10-21 17:59:04] [INFO] Assigning manager for user 8656a4e9-1ea4-46d2-8313-ab4fab8b6dba
+[2026-10-21 17:59:06] [SUCCESS] Assigned manager 'james.carter@daveshub.onmicrosoft.com' to Test Employee.
+[2026-10-21 17:59:06] [INFO] Attempting license assignment...
+[2026-10-21 17:59:06] [INFO] Discovering subscribed licenses...
+[2026-10-21 17:59:06] [SUCCESS] 1 subscribed SKU(s) discovered.
+[2026-10-21 17:59:06] [WARN] Required SKU 'M365_BUSINESS_PREMIUM' not found.
+[2026-10-21 17:59:06] [INFO] Reconciling RBAC assignment...
+[2026-10-21 17:59:06] [INFO] Locating role 'Application Administrator'
+[2026-10-21 17:59:11] [SUCCESS] RBAC updated.
+[2026-10-21 17:59:12] [INFO] Processing test.employee@daveshub.onmicrosoft.com
+[2026-10-21 17:59:12] [INFO] EmployeeId already assigned.
+[2026-10-22 20:18:34] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:18:45] [ERROR] Employee not found: MI-0070
+[2026-10-22 20:19:31] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:26:12] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:28:17] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:28:21] [INFO] Updating profile for 8656a4e9-1ea4-46d2-8313-ab4fab8b6dba (Department, Job Title, Country)
+[2026-10-22 20:28:21] [SUCCESS] User profile updated successfully.
+[2026-10-22 20:28:21] [INFO] Reconciling manager assignment...
+[2026-10-22 20:28:23] [SUCCESS] Manager updated.
+[2026-10-22 20:28:23] [INFO] Reconciling group memberships...
+[2026-10-22 20:28:23] [INFO] Adding to SG-HR
+[2026-10-22 20:28:23] [INFO] Starting group assignment...
+[2026-10-22 20:28:23] [INFO] Searching for group: SG-HR
+[2026-10-22 20:28:30] [SUCCESS] SG-HR assigned successfully.
+[2026-10-22 20:28:30] [SUCCESS] Group assignment completed.
+[2026-10-22 20:28:30] [INFO] Removing from SG-Engineering
+[2026-10-22 20:28:30] [SUCCESS] Group reconciliation completed.
+[2026-10-22 20:28:30] [INFO] Reconciling manager assignment...
+[2026-10-22 20:28:31] [INFO] Manager already correct.
+[2026-10-22 20:28:31] [INFO] Reconciling Administrative Unit membership...
+[2026-10-22 20:28:32] [INFO] Removing from AU: MI-Nigeria
+[2026-10-22 20:28:33] [INFO] Adding user to AU: MI-UnitedKingdom
+[2026-10-22 20:28:33] [SUCCESS] Administrative Unit updated successfully.
+[2026-10-22 20:28:33] [INFO] Reconciling RBAC assignment...
+[2026-10-22 20:28:33] [INFO] Locating role 'User Administrator'
+[2026-10-22 20:28:38] [SUCCESS] RBAC updated.
+[2026-10-22 20:37:11] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:37:15] [INFO] Reconciling manager assignment...
+[2026-10-22 20:37:16] [INFO] Manager already correct.
+[2026-10-22 20:45:17] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:45:20] [INFO] Reconciling group memberships...
+[2026-10-22 20:45:20] [SUCCESS] Group reconciliation completed: No Change.
+[2026-10-22 20:45:20] [INFO] Reconciling manager assignment...
+[2026-10-22 20:45:21] [INFO] Manager already correct.
+[2026-10-22 20:45:21] [INFO] Reconciling Administrative Unit membership...
+[2026-10-22 20:45:22] [INFO] User already in correct Administrative Unit.
+[2026-10-22 20:45:22] [INFO] Reconciling license assignment...
+[2026-10-22 20:45:23] [ERROR] SKU 'M365_BUSINESS_PREMIUM' not found.
+[2026-10-22 20:47:37] [INFO] Processing employee MI-0070
+[2026-10-22 20:47:38] [WARN] User already exists: test.employee@daveshub.onmicrosoft.com
+[2026-10-22 20:47:38] [INFO] Processing test.employee@daveshub.onmicrosoft.com
+[2026-10-22 20:47:38] [INFO] EmployeeId already assigned.
+[2026-10-22 20:58:17] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 20:58:19] [INFO] Retrieving RBAC assignments for MI-0070
+[2026-10-22 20:58:48] [SUCCESS] RBAC discovery completed for MI-0070. Assignments found: 1
+[2026-10-22 20:58:48] [INFO] Building desired leaver state for MI-0070
+[2026-10-22 20:58:48] [INFO] Comparing current identity state...
+[2026-10-22 20:58:48] [INFO] Building leaver execution plan...
+[2026-10-22 20:58:48] [INFO] Executing leaver plan...
+[2026-10-22 20:58:48] [INFO] Processing action: RemoveRBAC
+[2026-10-22 20:58:48] [INFO] PREVIEW: Would execute RemoveRBAC
+[2026-10-22 20:58:48] [INFO] Processing action: DisableAccount
+[2026-10-22 20:58:48] [INFO] PREVIEW: Would execute DisableAccount
+[2026-10-22 20:58:48] [INFO] Processing action: ClearManager
+[2026-10-22 20:58:49] [INFO] PREVIEW: Would execute ClearManager
+[2026-10-22 20:58:49] [INFO] Processing action: RevokeSessions
+[2026-10-22 20:58:49] [INFO] PREVIEW: Would execute RevokeSessions
+[2026-10-22 20:58:49] [INFO] Processing action: RemoveGroups
+[2026-10-22 20:58:49] [INFO] PREVIEW: Would execute RemoveGroups
+[2026-10-22 20:58:49] [INFO] Processing action: ArchiveMailbox
+[2026-10-22 20:58:49] [INFO] PREVIEW: Would execute ArchiveMailbox
+[2026-10-22 20:58:49] [SUCCESS] Leaver report exported to C:\Users\Dave\Documents\Cloud-Security-Projects\01-Enterprise-Identity-Platform\automation\reports\Leavers\Leaver-20261022-205849.csv
+[2026-10-22 20:58:49] [INFO] Execution Metrics
+[2026-10-22 20:58:49] [INFO] Processed : 1
+[2026-10-22 20:58:49] [INFO] Completed : 0
+[2026-10-22 20:58:49] [INFO] Failed    : 0
+[2026-10-22 20:58:49] [INFO] Completed at : 10/22/2026 20:58:49
+[2026-10-22 21:00:55] [INFO] Retrieving current identity state for MI-0070
+[2026-10-22 21:01:02] [INFO] Retrieving RBAC assignments for MI-0070
+[2026-10-22 21:01:03] [SUCCESS] RBAC discovery completed for MI-0070. Assignments found: 1
+[2026-10-22 21:01:03] [INFO] Building desired leaver state for MI-0070
+[2026-10-22 21:01:03] [INFO] Comparing current identity state...
+[2026-10-22 21:01:03] [INFO] Building leaver execution plan...
+[2026-10-22 21:01:04] [INFO] Executing leaver plan...
+[2026-10-22 21:01:04] [INFO] Processing action: RemoveRBAC
+[2026-10-22 21:01:04] [INFO] Removing RBAC assignments...
+[2026-10-22 21:01:11] [INFO] Removing RBAC role: User Administrator
+[2026-10-22 21:01:11] [SUCCESS] Removed RBAC role: User Administrator
+[2026-10-22 21:01:12] [SUCCESS] RBAC cleanup completed. Roles removed: 1
+[2026-10-22 21:01:12] [INFO] Processing action: DisableAccount
+[2026-10-22 21:01:12] [INFO] Disabling Entra ID account...
+[2026-10-22 21:01:12] [INFO] Processing action: ClearManager
+[2026-10-22 21:01:12] [INFO] Removing manager assignment...
+[2026-10-22 21:01:13] [SUCCESS] Manager removed successfully.
+[2026-10-22 21:01:13] [INFO] Processing action: RevokeSessions
+[2026-10-22 21:01:13] [INFO] Revoking user sessions...
+[2026-10-22 21:01:17] [SUCCESS] Sessions revoked successfully.
+[2026-10-22 21:01:17] [INFO] Processing action: RemoveGroups
+[2026-10-22 21:01:17] [INFO] Removing group memberships...
+[2026-10-22 21:01:18] [SUCCESS] Group memberships removed.
+[2026-10-22 21:01:18] [INFO] Processing action: ArchiveMailbox
+[2026-10-22 21:01:18] [INFO] Mailbox archival requested.
+[2026-10-22 21:01:18] [SUCCESS] Leaver report exported to C:\Users\Dave\Documents\Cloud-Security-Projects\01-Enterprise-Identity-Platform\automation\reports\Leavers\Leaver-20261022-210118.csv
+[2026-10-22 21:01:19] [INFO] Execution Metrics
+[2026-10-22 21:01:19] [INFO] Processed : 1
+[2026-10-22 21:01:19] [INFO] Completed : 1
+[2026-10-22 21:01:19] [INFO] Failed    : 0
+[2026-10-22 21:01:19] [INFO] Completed at : 10/22/2026 21:01:19
+[2026-10-24 14:09:02] [INFO] Retrieving current identity state for MI-0080
+[2026-10-24 14:09:04] [ERROR] Employee not found: MI-0080
+[2026-10-24 15:38:25] [INFO] Processing employee MI-0080
+[2026-10-24 15:38:26] [INFO] Creating user alex.jones@daveshub.onmicrosoft.com
+[2026-10-24 15:38:28] [SUCCESS] User created successfully.
+[2026-10-24 15:38:28] [INFO] Starting group assignment...
+[2026-10-24 15:38:28] [INFO] Searching for group: SG-AllCompany
+[2026-10-24 15:38:33] [SUCCESS] SG-AllCompany assigned successfully.
+[2026-10-24 15:38:33] [INFO] Searching for group: SG-Finance
+[2026-10-24 15:38:34] [SUCCESS] SG-Finance assigned successfully.
+[2026-10-24 15:38:34] [SUCCESS] Group assignment completed.
+[2026-10-24 15:38:34] [INFO] Assigning Administrative Unit MI-Canada
+[2026-10-24 15:38:38] [SUCCESS] MI-Canada assigned successfully
+[2026-10-24 15:38:38] [INFO] Assigning manager for user 8fbbcfe2-69a1-49cf-a81d-a16ed72f5cbd
+[2026-10-24 15:38:39] [SUCCESS] Assigned manager 'daniel.brooks@daveshub.onmicrosoft.com' to Alex Jones.
+[2026-10-24 15:38:40] [INFO] Attempting license assignment...
+[2026-10-24 15:38:40] [INFO] Discovering subscribed licenses...
+[2026-10-24 15:38:40] [SUCCESS] 1 subscribed SKU(s) discovered.
+[2026-10-24 15:38:40] [WARN] Required SKU 'M365_BUSINESS_PREMIUM' not found.
+[2026-10-24 15:38:40] [INFO] Reconciling RBAC assignment...
+[2026-10-24 15:38:40] [INFO] Locating role 'Reports Reader'
+[2026-10-24 15:38:41] [INFO] Reports Reader not activated. Activating...
+[2026-10-24 15:38:48] [SUCCESS] RBAC updated.
+[2026-10-24 15:38:48] [INFO] Processing alex.jones@daveshub.onmicrosoft.com
+[2026-10-24 15:38:49] [WARN] EmployeeId already assigned to 'MI-0080'; expected 'MI-0080'.
+[2026-10-24 16:04:22] [INFO] Processing employee MI-0080
+[2026-10-24 16:04:25] [WARN] User already exists: alex.jones@daveshub.onmicrosoft.com
+[2026-10-24 16:04:25] [INFO] Processing employee MI-0070
+[2026-10-24 16:04:26] [WARN] User already exists: test.employee@daveshub.onmicrosoft.com
+[2026-10-24 16:04:26] [INFO] Processing employee MI-0008
+[2026-10-24 16:04:26] [INFO] Creating user john.davis@daveshub.onmicrosoft.com
+[2026-10-24 16:04:27] [SUCCESS] User created successfully.
+[2026-10-24 16:04:27] [INFO] Starting group assignment...
+[2026-10-24 16:04:27] [INFO] Searching for group: SG-AllCompany
+[2026-10-24 16:04:28] [SUCCESS] SG-AllCompany assigned successfully.
+[2026-10-24 16:04:28] [INFO] Searching for group: SG-Finance
+[2026-10-24 16:04:29] [SUCCESS] SG-Finance assigned successfully.
+[2026-10-24 16:04:29] [SUCCESS] Group assignment completed.
+[2026-10-24 16:04:29] [INFO] Assigning Administrative Unit MI-Nigeria
+[2026-10-24 16:04:30] [SUCCESS] MI-Nigeria assigned successfully
+[2026-10-24 16:04:30] [INFO] Assigning manager for user bd9d7ce9-76a2-46db-8135-b7bb12889157
+[2026-10-24 16:04:32] [SUCCESS] Assigned manager 'daniel.brooks@daveshub.onmicrosoft.com' to John Davis.
+[2026-10-24 16:04:32] [INFO] Attempting license assignment...
+[2026-10-24 16:04:32] [INFO] Discovering subscribed licenses...
+[2026-10-24 16:04:33] [SUCCESS] 1 subscribed SKU(s) discovered.
+[2026-10-24 16:04:33] [WARN] Required SKU 'M365_BUSINESS_PREMIUM' not found.
+[2026-10-24 16:04:33] [INFO] Reconciling RBAC assignment...
+[2026-10-24 16:04:33] [INFO] Locating role 'Reports Reader'
+[2026-10-24 16:04:42] [SUCCESS] RBAC updated.
+[2026-10-24 16:04:42] [INFO] Processing alex.jones@daveshub.onmicrosoft.com
+[2026-10-24 16:04:43] [WARN] EmployeeId already assigned to 'MI-0080'; expected 'MI-0080'.
+[2026-10-24 16:04:43] [INFO] Processing test.employee@daveshub.onmicrosoft.com
+[2026-10-24 16:04:45] [WARN] EmployeeId already assigned to 'MI-0070'; expected 'MI-0070'.
+[2026-10-24 16:04:45] [INFO] Processing john.davis@daveshub.onmicrosoft.com
+[2026-10-24 16:04:47] [WARN] EmployeeId already assigned to 'MI-0008'; expected 'MI-0008'.
+[2026-10-24 16:30:08] [INFO] Retrieving current identity state for MI-0080
+[2026-10-24 16:34:55] [INFO] Retrieving current identity state for MI-0080
+[2026-10-24 16:34:59] [INFO] Updating profile for 8fbbcfe2-69a1-49cf-a81d-a16ed72f5cbd (Department, Job Title, Country)
+[2026-10-24 16:34:59] [SUCCESS] User profile updated successfully.
+[2026-10-24 16:35:00] [INFO] Reconciling group memberships...
+[2026-10-24 16:35:00] [INFO] Adding to SG-HR
+[2026-10-24 16:35:01] [INFO] Removing from SG-Finance
+[2026-10-24 16:35:02] [SUCCESS] Group reconciliation completed: Updated.
+[2026-10-24 16:35:02] [INFO] Reconciling manager assignment...
+[2026-10-24 16:35:04] [SUCCESS] Manager updated.
+[2026-10-24 16:35:04] [INFO] Reconciling Administrative Unit membership...
+[2026-10-24 16:35:05] [INFO] Removing from AU: MI-Canada
+[2026-10-24 16:35:06] [INFO] Adding user to AU: MI-UnitedKingdom
+[2026-10-24 16:35:06] [SUCCESS] Administrative Unit updated successfully.
+[2026-10-24 16:35:06] [INFO] Reconciling license assignment...
+[2026-10-24 16:35:07] [ERROR] SKU 'M365_BUSINESS_PREMIUM' not found.
+[2026-10-24 16:35:07] [INFO] Reconciling RBAC assignment...
+[2026-10-24 16:35:07] [INFO] Locating role 'User Administrator'
+[2026-10-24 16:35:12] [SUCCESS] RBAC updated.
+[2026-10-24 16:41:09] [INFO] Retrieving current identity state for MI-0080
+[2026-10-24 16:41:11] [INFO] Retrieving RBAC assignments for MI-0080
+[2026-10-24 16:41:49] [SUCCESS] RBAC discovery completed for MI-0080. Assignments found: 1
+[2026-10-24 16:41:49] [INFO] Building desired leaver state for MI-0080
+[2026-10-24 16:41:49] [INFO] Comparing current identity state...
+[2026-10-24 16:41:49] [INFO] Building leaver execution plan...
+[2026-10-24 16:41:50] [INFO] Executing leaver plan...
+[2026-10-24 16:41:50] [INFO] Processing action: RemoveRBAC
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute RemoveRBAC
+[2026-10-24 16:41:50] [INFO] Processing action: DisableAccount
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute DisableAccount
+[2026-10-24 16:41:50] [INFO] Processing action: ClearManager
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute ClearManager
+[2026-10-24 16:41:50] [INFO] Processing action: RevokeSessions
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute RevokeSessions
+[2026-10-24 16:41:50] [INFO] Processing action: RemoveGroups
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute RemoveGroups
+[2026-10-24 16:41:50] [INFO] Processing action: ArchiveMailbox
+[2026-10-24 16:41:50] [INFO] PREVIEW: Would execute ArchiveMailbox
+[2026-10-24 16:41:50] [SUCCESS] Leaver report exported to C:\Users\Dave\Documents\Cloud-Security-Projects\01-Enterprise-Identity-Platform\automation\reports\Leavers\Leaver-20261024-164150.csv
+[2026-10-24 16:41:50] [INFO] Execution Metrics
+[2026-10-24 16:41:50] [INFO] Processed : 1
+[2026-10-24 16:41:50] [INFO] Completed : 0
+[2026-10-24 16:41:50] [INFO] Failed    : 0
+[2026-10-24 16:41:50] [INFO] Completed at : 10/24/2026 16:41:50
+[2026-10-24 16:43:51] [INFO] Retrieving current identity state for MI-0080
+[2026-10-24 16:43:55] [INFO] Retrieving RBAC assignments for MI-0080
+[2026-10-24 16:43:55] [SUCCESS] RBAC discovery completed for MI-0080. Assignments found: 1
+[2026-10-24 16:43:55] [INFO] Building desired leaver state for MI-0080
+[2026-10-24 16:43:55] [INFO] Comparing current identity state...
+[2026-10-24 16:43:55] [INFO] Building leaver execution plan...
+[2026-10-24 16:43:55] [INFO] Executing leaver plan...
+[2026-10-24 16:43:56] [INFO] Processing action: RemoveRBAC
+[2026-10-24 16:43:56] [INFO] Removing RBAC assignments...
+[2026-10-24 16:43:57] [INFO] Removing RBAC role: User Administrator
+[2026-10-24 16:43:57] [SUCCESS] Removed RBAC role: User Administrator
+[2026-10-24 16:43:57] [SUCCESS] RBAC cleanup completed. Roles removed: 1
+[2026-10-24 16:43:57] [INFO] Processing action: DisableAccount
+[2026-10-24 16:43:57] [INFO] Disabling Entra ID account...
+[2026-10-24 16:43:58] [INFO] Processing action: ClearManager
+[2026-10-24 16:43:58] [INFO] Removing manager assignment...
+[2026-10-24 16:43:58] [SUCCESS] Manager removed successfully.
+[2026-10-24 16:43:58] [INFO] Processing action: RevokeSessions
+[2026-10-24 16:43:58] [INFO] Revoking user sessions...
+[2026-10-24 16:44:05] [SUCCESS] Sessions revoked successfully.
+[2026-10-24 16:44:05] [INFO] Processing action: RemoveGroups
+[2026-10-24 16:44:05] [INFO] Removing group memberships...
+[2026-10-24 16:44:06] [SUCCESS] Group memberships removed.
+[2026-10-24 16:44:06] [INFO] Processing action: ArchiveMailbox
+[2026-10-24 16:44:06] [INFO] Mailbox archival requested.
+[2026-10-24 16:44:06] [SUCCESS] Leaver report exported to C:\Users\Dave\Documents\Cloud-Security-Projects\01-Enterprise-Identity-Platform\automation\reports\Leavers\Leaver-20261024-164406.csv
+[2026-10-24 16:44:06] [INFO] Execution Metrics
+[2026-10-24 16:44:06] [INFO] Processed : 1
+[2026-10-24 16:44:06] [INFO] Completed : 1
+[2026-10-24 16:44:06] [INFO] Failed    : 0
+[2026-10-24 16:44:07] [INFO] Completed at : 10/24/2026 16:44:06

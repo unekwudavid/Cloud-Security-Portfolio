@@ -5,6 +5,10 @@ MI.Groups - group and dynamic membership automation helpers.
 Handles group mapping, membership assignment, and dynamic group provisioning.
 #>
 
+# ============================================================
+# Load the group mapping file and translate employee metadata into
+# the required Entra group memberships for a provisioning workflow.
+# ============================================================
 function Get-MIGroupMappings {
     [CmdletBinding()]
     param(
@@ -19,6 +23,10 @@ function Get-MIGroupMappings {
     Get-Content $Path -Raw | ConvertFrom-Json
 }
 
+# ============================================================
+# Determine the target groups for a user based on department,
+# country, and default configuration.
+# ============================================================
 function Get-MIRequiredGroups {
     [CmdletBinding()]
     param(
@@ -50,6 +58,9 @@ function Get-MIRequiredGroups {
     $Groups | Sort-Object -Unique
 }
 
+# ============================================================
+# Add a user to each required group in the target Entra tenant.
+# ============================================================
 function Add-MIUserToGroups {
     [CmdletBinding()]
     param(

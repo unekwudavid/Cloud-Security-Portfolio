@@ -5,6 +5,10 @@ MI.AdministrativeUnits - administrative unit automation helpers.
 Contains mapping and assignment helpers for administrative units.
 #>
 
+# ============================================================
+# Load the mapping definitions used to associate employees with
+# the correct administrative unit by country or region.
+# ============================================================
 function Get-MIAUMappings {
     [CmdletBinding()]
     param(
@@ -19,6 +23,9 @@ function Get-MIAUMappings {
     Get-Content $Path -Raw | ConvertFrom-Json
 }
 
+# ============================================================
+# Resolve the target administrative unit for an employee record.
+# ============================================================
 function Get-MIAdministrativeUnit {
     [CmdletBinding()]
     param(
@@ -47,6 +54,9 @@ function Get-MIAdministrativeUnit {
     return $null
 }
 
+# ============================================================
+# Add a user to a named administrative unit if it exists in Entra.
+# ============================================================
 function Add-MIUserToAdministrativeUnit {
     [CmdletBinding()]
     param(

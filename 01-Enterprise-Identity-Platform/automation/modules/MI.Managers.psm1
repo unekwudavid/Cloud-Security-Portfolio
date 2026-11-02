@@ -5,6 +5,10 @@ MI.Managers - manager assignment and mapping helpers.
 Contains manager lookup and assignment logic for provisioning workflows.
 #>
 
+# ============================================================
+# Load the manager assignment mappings used to align employees with
+# their department-specific reporting line or owner.
+# ============================================================
 function Get-MIManagerMappings {
     [CmdletBinding()]
     param(
@@ -19,6 +23,9 @@ function Get-MIManagerMappings {
     Get-Content $Path -Raw | ConvertFrom-Json
 }
 
+# ============================================================
+# Assign the appropriate manager to a user after provisioning.
+# ============================================================
 function Set-MIUserManager {
     [CmdletBinding()]
     param(

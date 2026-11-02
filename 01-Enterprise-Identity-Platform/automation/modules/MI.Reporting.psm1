@@ -5,6 +5,10 @@ MI.Reporting - reporting helpers for MI automation.
 Provides reporting scaffolding and future data aggregation helpers.
 #>
 
+# ============================================================
+# Generate a provisioning summary report for downstream auditing
+# or operational review.
+# ============================================================
 function Get-MIProvisioningReport {
     [CmdletBinding()]
     param(

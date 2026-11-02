@@ -18,7 +18,8 @@ VERSION
 #>
 
 # ============================================================
-# Load Role Mappings
+# Load the RBAC role mapping definitions that determine the
+# appropriate Entra directory role for a user.
 # ============================================================
 
 function Get-MIRoleMappings {
@@ -39,7 +40,8 @@ function Get-MIRoleMappings {
 }
 
 # ============================================================
-# Determine Required Role
+# Determine the required directory role for an employee based on
+# job title, department, or default settings.
 # ============================================================
 
 function Get-MIRequiredRBACRole {
@@ -86,7 +88,8 @@ function Get-MIRequiredRBACRole {
 }
 
 # ============================================================
-# Get Directory Role
+# Ensure a directory role exists in the tenant and return it for use
+# in role assignment operations.
 # ============================================================
 
 function Get-MIDirectoryRole {
@@ -131,7 +134,7 @@ function Get-MIDirectoryRole {
 }
 
 # ============================================================
-# Assign User To Directory Role
+# Add a user to the target directory role and log the outcome.
 # ============================================================
 
 function Add-MIUserToRole {

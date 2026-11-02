@@ -1,0 +1,39 @@
+{
+  "providers": {
+    "entra-oidc": {
+      "mode": "trusted-token-roles",
+      "allowedRoles": [
+        "Employee",
+        "Manager",
+        "Finance",
+        "Admin"
+      ]
+    },
+    "entra-saml": {
+      "mode": "trusted-saml-roles",
+      "allowedRoles": [
+        "Employee",
+        "Manager",
+        "Finance",
+        "Admin"
+      ],
+      "roleClaim": "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+    },
+    "okta-saml": {
+      "mode": "trusted-saml-groups",
+      "allowedRoles": [
+        "Employee",
+        "Manager",
+        "Finance",
+        "Admin"
+      ],
+      "groupClaim": "groups",
+      "groupRoleMap": {
+        "MI-Okta-Employees": "Employee",
+        "MI-Okta-Managers": "Manager",
+        "MI-Okta-Finance": "Finance",
+        "MI-Okta-Admins": "Admin"
+      }
+    }
+  }
+}

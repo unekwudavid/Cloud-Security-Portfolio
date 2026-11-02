@@ -1,0 +1,15 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="http://www.okta.com/exk18is5zbh0n00hp698">
+<md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+<md:KeyDescriptor use="signing">
+<ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:X509Data>
+<ds:X509Certificate>MIIDtDCCApygAwIBAgIGAaEdKZflMA0GCSqGSIb3DQEBCwUAMIGaMQswCQYDVQQGEwJVUzETMBEG A1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNU2FuIEZyYW5jaXNjbzENMAsGA1UECgwET2t0YTEU MBIGA1UECwwLU1NPUHJvdmlkZXIxGzAZBgNVBAMMEmludGVncmF0b3ItMTM2NTI1MDEcMBoGCSqG SIb3DQEJARYNaW5mb0Bva3RhLmNvbTAeFw0yNjEwMDgyMDE2MDdaFw0zNjEwMDgyMDE3MDdaMIGa MQswCQYDVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTEWMBQGA1UEBwwNU2FuIEZyYW5jaXNj bzENMAsGA1UECgwET2t0YTEUMBIGA1UECwwLU1NPUHJvdmlkZXIxGzAZBgNVBAMMEmludGVncmF0 b3ItMTM2NTI1MDEcMBoGCSqGSIb3DQEJARYNaW5mb0Bva3RhLmNvbTCCASIwDQYJKoZIhvcNAQEB BQADggEPADCCAQoCggEBAL7yZZf5mMZAqIUvS2b0iBKPKGeU2oUs+2/1S/qi/bCXgnvRyVRMyI6+ F8KNlwbaI+wVW1jJiSeRaThUz1sgnAJ+dtAyyEnEcU8E/mYHgUuGppA8T0jXLKmQvCXgfDJKtOdL zjKXmf1Pd92yDPsLSr3VQjQiK/QKzL9/RWFSr4BGyqugIEo1OGOyblhNjbwu0z28iPsK653lE7MM 1ClQcS+IwOvZdn7QAfwlQ3sDqrBZsjw39ER2U7I3HbOa38a5awYM3whlXnssY5+wdDMIH5ilSYZ/ gcf0BB+Rh4lj0rNbj89tL3+XAH+FwpV9I3F1EuMmdZFzAOZAgLZga5YZPakCAwEAATANBgkqhkiG 9w0BAQsFAAOCAQEAf/hJMkugqFbCVYdHvEyacOyyhDELZjNCqycoE0rkwG0T0DUfJe+jj+uXRFq1 +b/7Hbj+9tMKIkKRlIflPMitWD17w8bF21234p0TDTwtAAztSpe/tC+H78d3sIwCdNB/eSp7sVeY nwHRAKUEfolFAzXNNWVx3sVVQc8xigVSTNCTVidzLT6vb6elYCI5ZUl3TqLxhLI3g0dkKPiv9YkP +p0mxHbxNPlIIuzQrKwfvPTmTj5NzkLiyUUupRPh7Y0Xpfps+GCB4gVGrz4lnYyRuxSLClf6yrhT M+MY0+gUgSpQOFakz58dyvAfZKux4mrSahCFaWgbXEx8bC8Ab0SiRQ==</ds:X509Certificate>
+</ds:X509Data>
+</ds:KeyInfo>
+</md:KeyDescriptor>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</md:NameIDFormat>
+<md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://integrator-1365250.okta.com/app/integrator-1365250_miexpenseportaloktafederation_1/exk18is5zbh0n00hp698/sso/saml"/>
+<md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://integrator-1365250.okta.com/app/integrator-1365250_miexpenseportaloktafederation_1/exk18is5zbh0n00hp698/sso/saml"/>
+</md:IDPSSODescriptor>
+</md:EntityDescriptor>

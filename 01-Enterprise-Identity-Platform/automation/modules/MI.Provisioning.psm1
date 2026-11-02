@@ -5,6 +5,9 @@ MI.Provisioning - core user provisioning helpers.
 Contains helper functions for building user bodies, checking user existence, and provisioning users.
 #>
 
+# ============================================================
+# Build the Graph request payload used to create a new Entra user.
+# ============================================================
 function New-MIUserBody {
     [CmdletBinding()]
     param(
@@ -41,6 +44,9 @@ function New-MIUserBody {
     }
 }
 
+# ============================================================
+# Check whether a user principal name already exists in Entra ID.
+# ============================================================
 function Test-MIUserExists {
     [CmdletBinding()]
     param(
@@ -57,6 +63,9 @@ function Test-MIUserExists {
     }
 }
 
+# ============================================================
+# Provision a new employee identity and emit a structured result.
+# ============================================================
 function New-MIUser {
     [CmdletBinding()]
     param(
@@ -91,7 +100,9 @@ function New-MIUser {
     }
 }
 
-#provisioning result object
+# ============================================================
+# Create a normalized result object summarizing the provisioning outcome.
+# ============================================================
 function New-MIProvisioningResult {
 
     [CmdletBinding()]
