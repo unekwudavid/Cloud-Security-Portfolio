@@ -1,6 +1,6 @@
 # Enterprise Non-Human Identity Security & Governance Platform
 
-![Enterprise Non-Human Identity Security and Governance](architectureNHI-Discovery-Architecture-diagram.png)
+![Enterprise Non-Human Identity Security and Governance](architecture/NHI-001-Sanitized-Disclosure (2).png)
 
 **Organization:** Mustard Innovations  
 **Project:** Enterprise NHI Security & Governance  
