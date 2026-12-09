@@ -105,3 +105,95 @@ Implementation and effectiveness require ticket-level evidence.
 
 The authoritative ISO standard remains the reference for
 control wording, applicability, and assessment.
+
+## 8. NHI-001 Ticket-Level Control Assessment
+
+**Assessment date:** 06 December 2026
+
+**Ticket:** NHI-001
+
+**Assessment scope:** Read-only Entra workload identity discovery
+This assessment records the contribution of NHI-001 to selected Annex A controls. It does not replace the initial project-wide assessment.
+
+| Control | NHI-001 contribution | Status | Outstanding consideration |
+|---|---|---|---|
+| A.5.9 | Application registration and service-principal inventories generated and independently reconciled against Microsoft Entra admin center. Four application registrations and 207 enterprise applications matched portal counts. | Implemented | Attribute-level reconciliation remains outside this count-level validation. |
+| A.5.16 | Owner relationships collected, user owner profiles resolved, and selected service-principal owner relationships independently validated. | Implemented | Microsoft Graph Command Line Tools has no owner relationship. SharePoint Online Web Client Extensibility is owned by a disabled service principal. Human accountability requires governance review; selected checks do not establish tenant-wide owner completeness. |
+| A.5.17 | Credential metadata and expiry calculations collected and validated | Tested | Credential lifecycle governance and remediation remain separate activities |
+| A.5.18 | Direct Microsoft Graph validation completed across all 207 inventoried service principals. All queries succeeded; zero app-role assignments were returned. Empty application-permission export behavior was verified in the execution log. | Tested | Delegated permission governance remains subject to separate review. |
+| A.8.2 | Application-role assignment discovery was independently validated with zero assignments returned. This resolves the uncertainty around the empty application-permission dataset. | Review Required | This does not establish that all declared or delegated permissions are appropriate. Further permission exposure and least-privilege assessment remains outstanding. |
+| A.8.15 | Discovery execution logging implemented | Tested | Broader security event logging is outside this ticket |
+| A.8.16 | No continuous monitoring capability delivered by NHI-001 | Not Started | Requires a separate monitoring implementation ticket |
+
+### Application Permission Validation Evidence — 05 December 2026
+
+The NHI-001 application permission discovery investigation independently queried all 207 inventoried service principals through Microsoft Graph. All queries succeeded and returned zero app-role assignments. The orchestrator correctly recorded an empty-dataset warning and skipped CSV generation.
+
+Evidence:
+- `evidence/ticket-001/NHI-001-direct-app-role-assignment-validation.png`
+- `reports/inventory/MI-NHI-Inventory-20261205-171757.log`
+
+This validates the collection result for the inventoried service principals at the time of execution. It does not constitute a complete least-privilege review of declared API permissions or delegated consent grants.
+
+### Assessment evidence
+
+Evidence and implementation references:
+
+- `reports/inventory/MI-NHI-Inventory-20261205-171757.json`
+- `reports/inventory/MI-NHI-Inventory-20261205-171757-service-principal-owners.csv`
+- `docs/runbooks/NHI-discovery-runbook.md`
+- `evidence/ticket-001/`
+- `automation/discovery/Get-MI-NHIInventory.ps1`
+- `automation/discovery/Invoke-MI-NHIInventory.ps1`
+
+### Assessment limitations
+
+- A successful inventory execution does not independently establish completeness against Entra portal data.
+- An empty permission dataset is not proof that no permission exposure exists.
+- Ownerless identities are governance findings requiring contextual assessment.
+- Credential metadata validation does not demonstrate that credential rotation or lifecycle enforcement is operational.
+- Execution logs do not demonstrate continuous monitoring effectiveness.
+- No organizational ISO 27001 certification or independent control-effectiveness conclusion is implied.
+
+This assessment is limited to the implementation and evidence available for NHI-001.
+
+### Entra Portal Reconciliation Evidence — 06 December 2026
+
+The NHI-001 inventory was reconciled against Microsoft Entra admin center.
+
+| Category | Inventory | Portal | Result |
+|---|---:|---:|---|
+| Application registrations | 4 | 4 | Matched |
+| Enterprise applications | 207 | 207 | Matched |
+
+Evidence:
+- `evidence/ticket-001/entra-app-registration-portal-validation.png`
+- `evidence/ticket-001/entra-service-principal-portal-validation.png`
+
+This validation supports A.5.9 inventory completeness at the object-count level. It does not establish that every individual identity attribute, ownership relationship, permission, or credential record is accurate.
+
+All portal validation activities were read-only.
+
+
+
+### Ownership Accountability Validation Evidence — 06 December 2026
+
+Selected service-principal owner relationships were independently queried through Microsoft Graph.
+
+**Microsoft Graph Command Line Tools**
+- Direct owner query returned zero owner relationships.
+- The inventory recorded a `NoAssignedOwner` ownership governance finding.
+- The identity has a broad delegated permission grant. Its permissions require contextual governance review; delegated scopes must not be misclassified as application permissions.
+- This is an ownership accountability finding, not evidence of compromise.
+
+**SharePoint Online Web Client Extensibility**
+- A direct owner relationship was confirmed.
+- The recorded owner is the Office 365 SharePoint Online service principal.
+- The owner service principal has `AccountEnabled` set to `False`.
+- A relationship exists, but human accountability has not been established. This does not, by itself, prove that the target identity is invalid or orphaned.
+
+Evidence:
+- `evidence/ticket-001/NHI-001-graph-cli-direct-owner-validation.png`
+- `evidence/ticket-001/NHI-001-service-principal-owner-accountability-validation.png`
+
+**Assessment boundary:** These were targeted, read-only validation checks of selected relationships. They do not establish ownership completeness across all inventoried identities. No identities, owners, credentials, permissions, or consent grants were modified.

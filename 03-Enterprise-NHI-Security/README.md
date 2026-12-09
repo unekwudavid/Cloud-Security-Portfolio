@@ -190,3 +190,140 @@ The project will demonstrate:
 **Organization:** Mustard Innovations  
 **Repository:** Cloud-Security-Projects  
 **Project Directory:** `03-Enterprise-NHI-Security`
+
+
+## 13. NHI-001 — Enterprise Workload Identity Inventory
+
+**Ticket:** `NHI-001`
+**Implementation:** PowerShell 7 and Microsoft Graph SDK
+**Environment:** Simulated Mustard Innovations Entra ID Free tenant
+**Current workflow stage:** Review
+
+### Implementation delivered
+
+A reusable, read-only workload identity discovery workflow was implemented using separate discovery functions and an orchestration script.
+
+Key components:
+
+- `automation/discovery/Get-MI-NHIInventory.ps1`
+- `automation/discovery/Invoke-MI-NHIInventory.ps1`
+- `docs/runbooks/NHI-discovery-runbook.md`
+- `architecture/nhi-discovery-flow.mmd`
+
+### Validated discovery results
+
+The latest validated inventory execution on 05 December 2026 discovered:
+
+| Metric | Result |
+|---|---:|
+| Application registrations | 4 |
+| Service principals | 207 |
+| Application owner relationships | 0 |
+| Service principal owner relationships | 3 |
+| Successfully resolved user owner profiles | 1 |
+| Identified service principal owners | 2 |
+| Owner profile resolution errors | 0 |
+| Declared application permission records | 7 |
+| Raw delegated permission grants | 11 |
+| Resolved delegated permission scopes | 75 |
+| Granted application permissions (app-role assignments) | 0 |
+
+Owner resolution distinguishes user and service principal owners and records resolution outcomes. The owner-resolution defect identified during testing was corrected and validated.
+
+Credential metadata collection includes expiry assessment without exporting credential secrets or private key material. The credential expiry calculation defect identified during testing was corrected and documented in the discovery runbook.
+
+### Permission discovery validation
+
+Application-declared permissions, delegated permission grants, and granted application permissions are collected and assessed as separate permission categories.
+
+Direct app-role assignment discovery was executed across all 207 service principals:
+
+- 207 service principals queried successfully.
+- 0 query failures.
+- 0 granted application permission assignments returned.
+
+The granted-application-permissions CSV was not generated because the resulting dataset was empty. This is expected output behavior and does not indicate that the discovery query was skipped.
+
+A zero app-role assignment result must not be interpreted as an absence of all permission exposure. Declared application permissions and delegated permission grants remain separate inventory findings requiring contextual review.
+
+### Ownership accountability review
+
+Selected ownership relationships were examined beyond the aggregate inventory counts.
+
+- The Microsoft Graph Command Line Tools service principal returned no directly assigned owner in the targeted Graph owner query. Its ownership and broad delegated permission grants require governance review.
+- The SharePoint Online Web Client Extensibility service principal had a service principal owner relationship pointing to Office 365 SharePoint Online. The owner service principal was reported as disabled; human accountability was not established.
+
+These findings identify ownership and accountability questions. They do not independently establish malicious activity, compromise, or that an identity is invalid.
+
+### Entra admin center reconciliation
+
+The inventory counts were independently reconciled against the Entra admin center on 06 December 2026:
+
+| Inventory category | Microsoft Graph | Entra admin center |
+|---|---:|---:|
+| Application registrations | 4 | 4 |
+| Enterprise applications (service principals) | 207 | 207 |
+
+This is count-level reconciliation. Attribute-level comparison of every inventory record against the portal has not been completed.
+
+### Generated inventory
+
+Latest validated inventory prefix:
+
+`MI-NHI-Inventory-20261205-171757`
+
+Output location:
+
+`reports/inventory/`
+
+The execution generated a structured JSON inventory, execution log, and CSV reports for the discovered inventory categories. The granted-application-permissions CSV was not generated because no app-role assignment records were returned.
+
+### Evidence and outstanding review items
+
+Evidence is maintained under `evidence/ticket-001/`, including:
+
+- `entra-app-registration-portal-validation.png`
+- `service-principal-portal-validation.png`
+- `direct-app-role-assignment-validation.png`
+- `NHI-015-nhi-ownership-analysis.png.png`
+- `service-principal-owner-accountability-validation.png`
+
+**Sanitized portfolio evidence:**
+
+- `reports/portfolio/NHI-001-sanitized-aggregate-summary.json` — aggregate-only inventory summary containing application and service-principal counts, ownership and credential record counts, permission totals, risk finding counts, and validation outcomes.
+- The artifact was checked for GUIDs, email addresses, tenant domains, URLs, and credential markers. All five targeted scans returned zero matches.
+- The artifact contains no individual application or service-principal collections. The original inventory JSON and generated operational reports remain separate restricted evidence.
+
+The dedicated screenshot of the direct Microsoft Graph owner query for Microsoft Graph Command Line Tools has not yet been captured. Its zero-owner result is documented in the inventory findings; the direct-query screenshot remains outstanding.
+
+Remaining review activities include:
+
+- Complete attribute-level reconciliation where required by the acceptance criteria.
+- Review outstanding evidence coverage against the original ticket requirements.
+- Review ownership findings and permission exposure in their tenant context.
+- Complete the ticket's formal acceptance and review process before closure.
+
+Entra ID Free licensing limits the availability of some premium identity governance capabilities.
+
+### Security boundaries
+
+- Discovery remains read-only.
+- No identity, owner relationship, permission assignment, or credential was modified.
+- Credential values and private key material are not exported.
+- Permission discovery results are not treated as proof of malicious activity.
+- Missing ownership requires governance review and contextual assessment.
+- Inventory reports are security-sensitive and must be handled accordingly.
+
+### ISO/IEC 27001:2022 alignment
+
+NHI-001 contributes implementation evidence toward selected controls:
+
+- A.5.9 — Inventory of information and other associated assets.
+- A.5.16 — Identity management.
+- A.5.17 — Authentication information.
+- A.5.18 — Access rights.
+- A.8.2 — Privileged access rights.
+- A.8.15 — Logging.
+- A.8.16 — Monitoring activities.
+
+This is project-level implementation evidence, not an ISO 27001 certification or independent control-effectiveness assessment.

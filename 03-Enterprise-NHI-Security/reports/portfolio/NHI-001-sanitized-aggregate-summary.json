@@ -1,0 +1,43 @@
+{
+  "ArtifactType": "Sanitized Aggregate Portfolio Summary",
+  "Ticket": "NHI-001",
+  "Source": "Enterprise workload identity inventory, 2026-12-05",
+  "DataHandling": "Aggregate counts only; individual identity and credential records excluded",
+  "Inventory": {
+    "ApplicationRegistrations": 4,
+    "ServicePrincipals": 207
+  },
+  "Ownership": {
+    "ApplicationOwnerRecords": 0,
+    "ServicePrincipalOwnerRecords": 3
+  },
+  "Credentials": {
+    "ApplicationCredentialRecords": 1,
+    "ServicePrincipalCredentialRecords": 3
+  },
+  "Permissions": {
+    "DeclaredPermissionRecords": 7,
+    "DelegatedGrantRecords": 11,
+    "ResolvedDelegatedPermissionScopes": 75,
+    "GrantedApplicationPermissions": 0
+  },
+  "RiskFindings": {
+    "ApplicationRiskFindings": 4,
+    "ServicePrincipalRiskFindings": 233
+  },
+  "Validation": {
+    "ServicePrincipalQueriesAttempted": 207,
+    "ServicePrincipalQueriesSucceeded": 207,
+    "ServicePrincipalQueryFailures": 0,
+    "ApplicationRoleAssignmentsFound": 0,
+    "PortalApplicationCountReconciled": true,
+    "PortalServicePrincipalCountReconciled": true,
+    "ReconciliationLevel": "Count-level only"
+  },
+  "Limitations": [
+    "Aggregate counts do not establish that every identity is appropriately governed.",
+    "Permission counts do not independently establish exploitability or compromise.",
+    "Count-level portal reconciliation does not establish attribute-level accuracy.",
+    "Credential records contain metadata counts only; no credential values are included."
+  ]
+}
