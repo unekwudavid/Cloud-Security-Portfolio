@@ -1,10 +1,12 @@
 # Enterprise Non-Human Identity Security & Governance Platform
 
+![Enterprise Non-Human Identity Security and Governance](architecture/nhi-security-governance-hero.png)
+
 **Organization:** Mustard Innovations  
 **Project:** Enterprise NHI Security & Governance  
 **Role:** Identity Security Engineer  
 **Environment:** Simulated enterprise environment  
-**Status:** Foundation in progress
+**Status:** In progress
 
 ---
 
@@ -15,6 +17,8 @@ This project implements an enterprise-oriented Non-Human Identity (NHI) security
 The objective is to establish visibility, accountability, least-privilege access, credential security, lifecycle governance, and monitoring for machine identities and AI agents.
 
 The engineering work is organized around manager-assigned tickets, defined acceptance criteria, implementation, testing, security review, and evidence-based closure.
+
+The project brings together identity discovery, permission analysis, ownership accountability, credential lifecycle assessment, workload identity security, and governance evidence.
 
 ## 2. Business Objectives
 
@@ -51,6 +55,12 @@ The engineering work is organized around manager-assigned tickets, defined accep
 - Unvalidated claims of security control effectiveness.
 
 ## 4. Technical Architecture
+
+The architecture below illustrates the implemented NHI-001 discovery workflow, from Microsoft Entra identity sources through Microsoft Graph collection, inventory processing, validation, reporting, and governance follow-up.
+
+![NHI-001 Workload Identity Discovery Architecture](architecture/NHI-001-Discovery-Architecture.webp)
+
+**Architecture scope:** This diagram represents the NHI-001 discovery and governance workflow. It does not imply that every project workstream or planned capability is already deployed.
 
 | Component | Purpose |
 |---|---|
@@ -135,6 +145,8 @@ Tickets are not marked Resolved until their acceptance criteria and evidence req
 7. AI Agent Identity Governance.
 8. Terraform & CI/CD Integration.
 
+Workstreams are progressed through individual engineering tickets. Planned workstreams are not represented as completed implementations.
+
 ## 9. Repository Structure
 
 - `architecture/` — Architecture diagrams and technical designs.
@@ -151,10 +163,15 @@ Tickets are not marked Resolved until their acceptance criteria and evidence req
 All material configuration changes must be documented and traceable.
 
 Evidence must:
+
 - Demonstrate the actual implementation or test result.
 - Be linked to the relevant ticket.
 - Avoid exposing credentials, access tokens, or sensitive personal information.
 - Distinguish design, implementation, testing, and operational effectiveness.
+
+Operational inventory data is security-sensitive. Restricted reports are kept separate from sanitized portfolio evidence.
+
+Evidence screenshots are stored in the repository and linked directly from the relevant ticket documentation and README sections. Screenshots included in the public repository must be reviewed for tenant identifiers, personal information, access tokens, credentials, and other sensitive data before publication.
 
 ## 11. Environment Constraints
 
@@ -191,13 +208,15 @@ The project will demonstrate:
 **Repository:** Cloud-Security-Projects  
 **Project Directory:** `03-Enterprise-NHI-Security`
 
+---
 
 ## 13. NHI-001 — Enterprise Workload Identity Inventory
 
-**Ticket:** `NHI-001`
-**Implementation:** PowerShell 7 and Microsoft Graph SDK
-**Environment:** Simulated Mustard Innovations Entra ID Free tenant
-**Current workflow stage:** Review
+**Ticket:** `NHI-001`  
+**Implementation:** PowerShell 7 and Microsoft Graph SDK  
+**Environment:** Simulated Mustard Innovations Entra ID Free tenant  
+**Ticket status:** Resolved  
+**Closure date:** 09 December 2026
 
 ### Implementation delivered
 
@@ -257,14 +276,14 @@ These findings identify ownership and accountability questions. They do not inde
 
 ### Entra admin center reconciliation
 
-The inventory counts were independently reconciled against the Entra admin center on 06 December 2026:
+The inventory counts were reconciled against the Entra admin center on 06 December 2026:
 
 | Inventory category | Microsoft Graph | Entra admin center |
 |---|---:|---:|
 | Application registrations | 4 | 4 |
 | Enterprise applications (service principals) | 207 | 207 |
 
-This is count-level reconciliation. Attribute-level comparison of every inventory record against the portal has not been completed.
+This is count-level reconciliation. Attribute-level comparison of every inventory record against the portal was not completed.
 
 ### Generated inventory
 
@@ -278,38 +297,81 @@ Output location:
 
 The execution generated a structured JSON inventory, execution log, and CSV reports for the discovered inventory categories. The granted-application-permissions CSV was not generated because no app-role assignment records were returned.
 
-### Evidence and outstanding review items
+The operational inventory directory is excluded from version control because it contains security-sensitive tenant data.
 
-Evidence is maintained under `evidence/ticket-001/`, including:
+### Evidence and review outcome
 
-- `entra-app-registration-portal-validation.png`
-- `service-principal-portal-validation.png`
-- `direct-app-role-assignment-validation.png`
-- `NHI-015-nhi-ownership-analysis.png.png`
-- `service-principal-owner-accountability-validation.png`
+Evidence is maintained under `evidence/ticket-001/`.
 
-**Sanitized portfolio evidence:**
+The following screenshots are included as direct links so repository visitors can open and inspect the corresponding validation evidence.
 
-- `reports/portfolio/NHI-001-sanitized-aggregate-summary.json` — aggregate-only inventory summary containing application and service-principal counts, ownership and credential record counts, permission totals, risk finding counts, and validation outcomes.
-- The artifact was checked for GUIDs, email addresses, tenant domains, URLs, and credential markers. All five targeted scans returned zero matches.
-- The artifact contains no individual application or service-principal collections. The original inventory JSON and generated operational reports remain separate restricted evidence.
+#### 1. Application registration validation
 
-The dedicated screenshot of the direct Microsoft Graph owner query for Microsoft Graph Command Line Tools has not yet been captured. Its zero-owner result is documented in the inventory findings; the direct-query screenshot remains outstanding.
+![Application registration portal validation](evidence/ticket-001/entra-app-registration-portal-validation.png)
 
-Remaining review activities include:
+[Open full-size application registration validation screenshot](evidence/ticket-001/entra-app-registration-portal-validation.png)
 
-- Complete attribute-level reconciliation where required by the acceptance criteria.
-- Review outstanding evidence coverage against the original ticket requirements.
-- Review ownership findings and permission exposure in their tenant context.
-- Complete the ticket's formal acceptance and review process before closure.
+Demonstrates the application registration inventory count reconciled against the Microsoft Entra admin center.
+
+#### 2. Enterprise application and service principal validation
+
+![Service principal portal validation](evidence/ticket-001/service-principal-portal-validation.png)
+
+[Open full-size service principal validation screenshot](evidence/ticket-001/service-principal-portal-validation.png)
+
+Demonstrates the service principal inventory count reconciled against the Entra admin center.
+
+#### 3. Application permission assignment validation
+
+![Direct app-role assignment validation](evidence/ticket-001/direct-app-role-assignment-validation.png)
+
+[Open full-size app-role assignment validation screenshot](evidence/ticket-001/direct-app-role-assignment-validation.png)
+
+Supports the direct app-role assignment query validation across the discovered service principals.
+
+#### 4. NHI ownership analysis
+
+![NHI ownership analysis](evidence/ticket-001/NHI-015-nhi-ownership-analysis.png.png)
+
+[Open full-size NHI ownership analysis screenshot](evidence/ticket-001/NHI-015-nhi-ownership-analysis.png.png)
+
+Documents the ownership analysis and associated governance findings.
+
+#### 5. Service principal owner accountability validation
+
+![Service principal owner accountability validation](evidence/ticket-001/service-principal-owner-accountability-validation.png)
+
+[Open full-size owner accountability validation screenshot](evidence/ticket-001/service-principal-owner-accountability-validation.png)
+
+Supports the examination of service principal owner relationships and the human-accountability limitation.
+
+#### Sanitized portfolio evidence
+
+[`reports/portfolio/NHI-001-sanitized-aggregate-summary.json`](reports/portfolio/NHI-001-sanitized-aggregate-summary.json)
+
+The aggregate-only inventory summary contains application and service-principal counts, ownership and credential record counts, permission totals, risk finding counts, and validation outcomes.
+
+- The artifact was checked for GUIDs, email addresses, tenant domains, URLs, and credential markers.
+- All five targeted scans returned zero matches.
+- The artifact contains no individual application or service-principal collections.
+- Original inventory JSON and generated operational reports remain separate restricted evidence.
+
+**Evidence limitation:** The dedicated screenshot of the direct Microsoft Graph owner query for Microsoft Graph Command Line Tools was not captured. Its zero-owner result is documented in the inventory findings. This limitation is retained transparently and is not represented as completed screenshot evidence.
+
+#### Closure and review boundary
+
+- Implementation-owner review and sign-off were completed.
+- Independent technical/security approval was not obtained and is not claimed.
+- The ticket was closed on 09 December 2026.
+- Outstanding governance investigation and any additional attribute-level reconciliation are separate follow-up activities; they are not represented as completed work under NHI-001.
 
 Entra ID Free licensing limits the availability of some premium identity governance capabilities.
 
 ### Security boundaries
 
-- Discovery remains read-only.
+- Discovery remained read-only.
 - No identity, owner relationship, permission assignment, or credential was modified.
-- Credential values and private key material are not exported.
+- Credential values and private key material were not exported.
 - Permission discovery results are not treated as proof of malicious activity.
 - Missing ownership requires governance review and contextual assessment.
 - Inventory reports are security-sensitive and must be handled accordingly.
